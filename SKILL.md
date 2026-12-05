@@ -18,6 +18,9 @@ Nástroj: `python3 <skill>/scripts/std.py` (dále jen `std`). Jen standardní kn
 
 Ne pro: cizí hru před archivací (nejdřív skill `prevzeti-cizi-hry`), jednorázové skripty, dokumenty.
 
+### Když jsi projektová sešna (souběžně s hlavní sešnou STANDARDS)
+Připoj projekt i STANDARDS. Postupuj podle §3 a §5 v projektu. Ve STANDARDS zapisuj jen `denik/journal/<projekt>.jsonl`, ověřené lekce do `denik/lessons.md`, `denik/global.md` (vygenerovat) a podněty do `denik/podnety/<projekt>.md` (falešné poplachy, chybějící kontroly, nápady). Skripty, `standards.json` a tento SKILL.md neměň; falešný poplach v projektu obejdi výjimkou s důvodem a datem. Před pushem `git pull --rebase`. Pravidla: `STANDARDS/CLAUDE.md` → Souběžné sešny.
+
 ## 1. Deset zásad
 
 1. Standard je **měřitelná zábrana**, ne přání. Co nejde změřit automaticky, je atestace s datem (`std attest`).

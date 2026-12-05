@@ -27,6 +27,18 @@ Repo je skill `sw-standardy` (kořen repa = kořen skillu) a globální deník p
 - Repo dodržuje vlastní standardy na etapě S2: před commitem `python3 scripts/std.py check . --ratchet`.
 - Commity jako `Kristína (Claude) <noreply@anthropic.com>`.
 
+## Souběžné sešny (od 2026-12-05)
+
+| Kdo | Smí měnit ve STANDARDS |
+|---|---|
+| **hlavní sešna STANDARDS** (ladění skillu) | vše: `scripts/`, `standards.json`, `SKILL.md`, `references/`, `templates/`, verze |
+| **projektová sešna** (Screenshoter, FireLab, …) | jen `denik/journal/<projekt>.jsonl`, `denik/lessons.md` (ověřené lekce), `denik/global.md` (generovaný), `denik/podnety/<projekt>.md` |
+
+- Projektová sešna nástroj nemění, i když najde chybu: falešný poplach obejde v projektu výjimkou (`std waive`) a zapíše podnět.
+- `denik/.gitattributes`: deníky, lekce a podněty se slučují spojením řádků. `denik/global.md` se při konfliktu nespojuje,
+  ale vygeneruje znovu (`std.py digest --global denik/journal --out denik/global.md`).
+- Před pushem `git pull --rebase`; push jen do `main` (repo je interní, nic se nezveřejňuje).
+
 ## Na konci
 
 `python3 scripts/std.py session end "shrnutí" --repo .`, případně `std.py accept .`, commit, push.

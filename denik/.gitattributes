@@ -1,0 +1,4 @@
+# Projektové sešny píšou do deníku souběžně: jen přidávané soubory se při sloučení spojí, ne konfliktují.
+*.jsonl merge=union
+lessons.md merge=union
+podnety/*.md merge=union
