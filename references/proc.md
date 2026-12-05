@@ -58,6 +58,19 @@ Před a po: kopie xEngine po samotném `std init` (project.json) splní S2 (kři
 
 Opravené falešné poplachy: „old_“ ve jménu textury z Poly Haven (A2 teď u assetů kontroluje jen složky), obal modulu `createX(){…}` (B2 ho vynechá, když obsahuje 3+ vnitřní funkce), proměnná `leaks` (D2 hledá jen testy s cyklem nebo `renderer.info.memory`), tabulka rezervovaných kláves uvnitř std-core.js (E2 vynechává soubory, které registr definují), testy pojmenované `test_*.py`.
 
+## Kalibrace 2: první dva proutky (2026-12-05, verze 1.1)
+
+| Repo | Před | Po | Co se změnilo |
+|---|---|---|---|
+| FireLab | křivka 39/47/68 % (S2 ne) | 67/74/82 % (S2 ano, 0,77) | project.json, deník, CREDITS, CHANGELOG, datovaná hlášení do docs/, cyklus importů → rows.js (39 scénářů, test:ui, test:physics zelené). Větev `standardy`. |
+| xEngine | brána H1 | 77/85/95 % (S2 ano, 0,90) | jen project.json a .std/ (`--minimal`); nálezy G4, D4, C3, D2 jako návrh N-301 pro vlastníky. Větev `standardy`. |
+
+Falešné poplachy, které odhalilo čtení kódu: D5 ×2 (ořez dt přes `raw` a `maxFrame`), E3 (`?diag`), B5 (hlavička s ukázkou), A4 (`node_modules` v kořeni), I2 (licence jen v manifestu). Každý má případ v samotestu.
+
+Poznatky: (1) heuristika bez ověření v kódu by v těchto dvou repech vedla ke zbytečným změnám; (2) S2 jde u dobře vedeného repa splnit samotnou hygienou (manifest, deník, credits); kódový dluh zůstává v TODO, a to je v pořádku, pokud ho ráčna drží a nepřibývá; (3) repa se souběžnými sešnami potřebují `merge=union` pro deník a návrhy místo přímých změn.
+
+ESLint (verze 1.1): jen vestavěná pravidla, aby nebyly potřeba pluginy. Složitost nad 20 (výchozí mez ESLintu) na 1 000 řádků: FireLab 2,14, xEngine 1,67, SlunecniSoustava 1,28 → cíl 1, mez 4. Délky funkcí ze stromu jsou kratší než z textu (bez prázdných řádků a komentářů); obaly modulů se vynechávají i u víceřádkových podpisů.
+
 ## Předchůdci (podobné nápady jinde)
 
 - **Fitness functions** (Ford, Parsons, Kua: Building Evolutionary Architectures, 2017): automatické architektonické zábrany. Přesně „měkké standardy s ostrými čísly“.
@@ -80,3 +93,4 @@ Ondřej založil jedno repo `OndrejKaplan-DRM/STANDARDS` (2026-12-05). Kořen re
 ## Změny skillu
 
 - 1.0.0 (2026-12-05): první verze, 50 standardů, std.py, std-core.js, std-shell.js, deník, kalibrace na 3 repech.
+- 1.1.0 (2026-12-05): ESLint, --minimal, merge=union, #dev, 6 opravených falešných poplachů, anglické README, MIT.

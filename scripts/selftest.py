@@ -58,6 +58,60 @@ def build_fixture(root):
     subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'init'], cwd=root)
 
 
+def fp_cases():
+    """Falešné poplachy z proutku na FireLab (2026-12-05): nesmí se vrátit."""
+    with tempfile.TemporaryDirectory() as root:
+        write(root, 'src/loop.js', "export function run(){ let last = 0;\n function tick(t){ requestAnimationFrame(tick);\n"
+              "  const raw = (t - last) / 1000, dt = Math.min(raw, 0.1); last = t; return dt; }\n tick(0); }\n")
+        write(root, 'src/audio.js', "export const ctx = new AudioContext();\n")
+        write(root, 'src/index.js', "// Veřejné API knihovny. Použití:\n//\n//   import { run } from './loop.js';\n"
+              "//   const a = run();\n//   a.start();\n//   a.stop();\n//   if (a) { a.x = 1; }\nexport { run } from './loop.js';\n")
+        write(root, 'src/main.js', "const q = Object.fromEntries(new URLSearchParams(location.search));\nif (q.diag === '1') { console.info('diag'); }\n"
+              "const r = new THREE.WebGLRenderer();\n")
+        write(root, 'tools/test-loop.mjs', "import { run } from '../src/loop.js';\nrun();\n")
+        write(root, 'CREDITS.md', 'Vše vlastní práce.\n')
+        write(root, 'package.json', json.dumps({'name': 'fp', 'version': '1.0.0', 'license': 'MIT'}))
+        write(root, '.gitignore', 'node_modules/\n')
+        write(root, 'node_modules/x/index.js', 'module.exports = 1;\n')
+        subprocess.run(['git', 'init', '-q'], cwd=root)
+        rep = json.loads(run('check', root, '--json', '--no-html').stdout)
+        R = {r['id']: r for r in rep['results']}
+        val = lambda i, k: next(m['value'] for m in R[i]['metrics'] if m['k'] == k)
+        expect('FP D5: ořez přes raw se pozná, chybí jen ztlumení zvuku', val('D5', 'loop_hygiene_missing') == 1, R['D5']['detail'])
+        expect('FP B5: hlavička s ukázkou použití není zakomentovaný kód', val('B5', 'commented_blocks') == 0)
+        expect('FP E3: q.diag === "1" je dev režim', val('E3', 'has_dev_mode') == 1)
+        expect('FP I2: licence v package.json bez souboru = půl problému', val('I2', 'license_problems') == 0.5, R['I2']['detail'])
+        expect('FP G1: tools/test-*.mjs je test', val('G1', 'smoke') == 1)
+        write(root, 'src/loop.js', "export function step(realSeconds, maxFrame){ const real = Math.min(Math.max(realSeconds, 0), maxFrame);\n"
+              " requestAnimationFrame(() => {}); return real; }\n")
+        write(root, 'src/audio.js', "export const ctx = new AudioContext();\ndocument.addEventListener('visibilitychange', () => ctx.suspend());\n")
+        rep2 = json.loads(run('check', root, '--json', '--no-html').stdout)
+        D5 = next(r for r in rep2['results'] if r['id'] == 'D5')
+        expect('FP D5: ořez přes maxFrame (xEngine) se pozná', D5['metrics'][0]['value'] == 0, D5['detail'])
+        expect('FP A4: kořen bez node_modules a teček', val('A4', 'root_entries') == 4, R['A4']['detail'])
+
+
+def eslint_case():
+    """--eslint: přesná čísla ze stromu a ráčna nesrovnává odhad s ESLintem. Přeskočí se bez npx."""
+    import shutil
+    if not shutil.which('npx'):
+        print('SKIP ESLint (není npx)')
+        return
+    with tempfile.TemporaryDirectory() as root:
+        write(root, 'src/app.js', "export function a(x){ if(x){ console.log(x); } const unused = 1; return setTimeout('a()', 1); }\n")
+        write(root, 'tools/cli.mjs', "console.log('nástroj smí psát do konzole');\n")
+        subprocess.run(['git', 'init', '-q'], cwd=root)
+        run('accept', root)
+        p = run('check', root, '--eslint', '--ratchet', '--json', '--no-html')
+        rep = json.loads(p.stdout)
+        R = {r['id']: r for r in rep['results']}
+        val = lambda i, k: next(m['value'] for m in R[i]['metrics'] if m['k'] == k)
+        expect('ESLint: setTimeout(řetězec) je eval v běhovém kódu', val('I4', 'unsafe_score') >= 1, R['I4']['detail'])
+        expect('ESLint: console.log jen v běhovém kódu (nástroj se nepočítá)', val('G5', 'console_calls') == 1, val('G5', 'console_calls'))
+        expect('ESLint: nepoužitá proměnná', val('B5', 'unused_symbols') == 1, val('B5', 'unused_symbols'))
+        expect('ráčna nesrovnává odhad s ESLintem', p.returncode == 0 and not rep['regressions'], rep['regressions'])
+
+
 def clean_project():
     """Projekt založený přes init --shell --docs nesmí mít falešné nálezy ze std souborů."""
     with tempfile.TemporaryDirectory() as root:
@@ -146,6 +200,8 @@ def main():
         s = json.loads(run('stats', root).stdout)
         expect('stats: tokeny jako neznámé, ne odhad', s['ai'].get('tokens') == 'neznámé' and s['journal_entries'] >= 5, s)
     clean_project()
+    fp_cases()
+    eslint_case()
     print(f'\n{"VŠE PROŠLO" if not fails else "SELHALO: " + ", ".join(fails)}')
     return 1 if fails else 0
 

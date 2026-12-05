@@ -18,6 +18,17 @@ export const AUDIO_SCHEMA = {
   'audio.mute': { type: 'bool', default: false, label: 'Ztlumit vše' },
 };
 
+/**
+ * Parametry adresy z ?query i z #hash dohromady. V artefaktu na claude.ai projde do stránky jen #hash, ne ?parametry
+ * (FireLab D-057), proto platí obojí: ?dev=1 i #dev, ?set.speed=2 i #set.speed=2. Oddělovač v hash: & nebo čárka.
+ */
+export function urlFlags() {
+  const q = new URLSearchParams(globalThis.location?.search || '');
+  const h = new URLSearchParams((globalThis.location?.hash || '').slice(1).replace(/,/g, '&'));
+  for (const [k, v] of h) if (!q.has(k)) q.set(k, v);
+  return q;
+}
+
 const safeStorage = () => {
   try {
     const s = globalThis.localStorage;
@@ -47,7 +58,7 @@ function coerce(def, v) {
 }
 
 /**
- * Nastavení se schématem. Pořadí priorit: výchozí < uložené < URL (?set.klic=hodnota, jen klíče s url:true
+ * Nastavení se schématem. Pořadí priorit: výchozí < uložené < adresa (?set.klic=hodnota nebo #set.klic=hodnota, jen klíče s url:true
  * nebo v dev režimu). Uložená data nesou verzi; jiná verze projde migrate(data, odVerze) nebo se ořeže.
  */
 export function createSettings({ schema, key = 'app.settings', version = 1, migrate, allowUrl = false } = {}) {
@@ -64,7 +75,7 @@ export function createSettings({ schema, key = 'app.settings', version = 1, migr
   }
   const values = {};
   for (const [k, def] of Object.entries(schema)) values[k] = coerce(def, data[k]);
-  const url = new URLSearchParams(globalThis.location?.search || '');
+  const url = urlFlags();
   for (const [p, v] of url) {
     const k = p.startsWith('set.') ? p.slice(4) : null;
     if (k && schema[k] && (allowUrl || schema[k].url || url.has('dev'))) values[k] = coerce(schema[k], v);

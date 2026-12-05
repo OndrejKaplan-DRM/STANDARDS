@@ -2,6 +2,27 @@
 
 Formát podle Keep a Changelog, verze podle SemVer. Verze skillu = `version` v `standards.json`.
 
+## [1.1.0] – 2026-12-05
+
+Ladění po prvních dvou proutcích (FireLab, xEngine) a Ondřejovo „ano“ k ESLintu a anglickému README.
+
+### Přidáno
+- `--eslint` (`scripts/eslint_bridge.py`): délky funkcí, složitost na 1 000 řádků, nepoužité symboly, eval (i `setTimeout('kód')`), console — jen vestavěná pravidla, konfigurace v dočasné složce, nic se nezapisuje do repa. Kalibrace složitosti: FireLab 2,1, xEngine 1,7 funkcí nad 20 na 1 000 ř.
+- Metriky B2 `complex_per_kloc` a B5 `unused_symbols` (počítají se jen s `--eslint`).
+- `std init --minimal` (jen `project.json` a `.std/`); `.std/.gitignore` a `.std/.gitattributes` (`journal.jsonl merge=union` pro souběžné sešny, ověřeno sloučením dvou větví).
+- `std.changelog` v `project.json` (adopce vlastního záznamu verzí).
+- `urlFlags()` ve std-core: `?dev=1` i `#dev` (artefakt pouští jen hash); panel to používá.
+- `README.en.md`, licence MIT, stálá pravidla pro deníky a nová repa.
+
+### Opraveno (falešné poplachy z reálných rep)
+- D5: ořez dt přes jinak pojmenovanou proměnnou (`dt = Math.min(raw, 0.1)`, `Math.min(…, maxFrame)`, strop kroků); visibilitychange se vyžaduje jen u zvuku (requestAnimationFrame se ve skryté kartě zastaví sám).
+- E3: `?diag=1` / `q.diag === '1'` je dev režim.
+- B5: hlavička souboru s ukázkou použití není zakomentovaný kód.
+- A4: kořen repa bez `node_modules` a teček; počítají se i nové nepřidané soubory.
+- I2: licence uvedená jen v `package.json` je půl problému, ne chybějící licence.
+- G1: `tools/test-*.mjs` je test. Hláška `init` vypisuje jen skutečně chybějící pole.
+- Ráčna nesrovnává odhad z textu s ESLintem (`≠` v trendu).
+
 ## [1.0.0] – 2026-12-05
 
 ### Přidáno

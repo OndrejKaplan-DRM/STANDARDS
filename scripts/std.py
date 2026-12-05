@@ -156,11 +156,18 @@ def recommend(results, stage, k=5):
             for p, r in cand[:k]]
 
 
-def ratchet(results, root):
+ESLINT_IDS = {'B2', 'B5', 'I4', 'G5'}
+
+
+def ratchet(results, root, eslint=False):
     base = read_json(os.path.join(root, '.std', 'baseline.json'), {})
     prev = (base.get('results') or {})
     regs, trend = [], {}
+    same_source = bool(base.get('eslint')) == bool(eslint)
     for r in results:
+        if not same_source and r['id'] in ESLINT_IDS:   # jiný zdroj měření (odhad × ESLint): nesrovnávat
+            trend[r['id']] = '≠'
+            continue
         b = prev.get(r['id'])
         if not b or b.get('f') is None or r.get('f') is None:
             continue
@@ -171,11 +178,15 @@ def ratchet(results, root):
     return regs, trend, base.get('date')
 
 
-def run_check(root, stage=None):
+def run_check(root, stage=None, eslint=False):
     cat = load_catalog()
     ctx = context(root)
     stage = stage or ctx['std'].get('stage') or ctx['project'].get('stage') or 'S1'
     repo = Repo(root, ctx['std'])
+    ctx['eslint'] = None
+    if eslint:
+        import eslint_bridge
+        ctx['eslint'] = eslint_bridge.run(repo, repo.source_files())
     results = []
     for s in cat['standards']:
         fn = CHECKS.get(s['id'])
@@ -185,13 +196,14 @@ def run_check(root, stage=None):
             out = {'values': {}, 'detail': [f'chyba kontroly: {ex!r}']}
         results.append(evaluate(s, out, ctx['waivers'], stage))
     sc = score(results, cat['stages'], stage)
-    regs, trend, base_date = ratchet(results, root)
+    regs, trend, base_date = ratchet(results, root, eslint and bool((ctx['eslint'] or {}).get('ok')))
     return {'std_version': cat['version'], 'date': dt.datetime.now().isoformat(timespec='minutes'),
             'root': os.path.abspath(root), 'project': ctx['project'].get('name') or os.path.basename(os.path.abspath(root)),
             'version': ctx['project'].get('version') or (read_json(os.path.join(root, 'package.json'), {}) or {}).get('version'),
             'stage': stage, 'score': sc, 'results': results, 'recommend': recommend(results, stage),
             'regressions': regs, 'trend': trend, 'baseline_date': base_date,
-            'categories': cat['categories'], 'stages': cat['stages']}
+            'categories': cat['categories'], 'stages': cat['stages'],
+            'eslint': (ctx['eslint'] or {}).get('why') if eslint else 'nepoužit (--eslint)'}
 
 
 def main(argv=None):
@@ -200,9 +212,12 @@ def main(argv=None):
     c = sub.add_parser('check'); c.add_argument('repo', nargs='?', default='.'); c.add_argument('--stage')
     c.add_argument('--ratchet', action='store_true'); c.add_argument('--json', action='store_true')
     c.add_argument('--no-html', action='store_true'); c.add_argument('--out')
+    c.add_argument('--eslint', action='store_true', help='přesná čísla z ESLintu (B2, B5, I4, G5); potřebuje node')
     a = sub.add_parser('accept'); a.add_argument('repo', nargs='?', default='.'); a.add_argument('--stage')
+    a.add_argument('--eslint', action='store_true')
     i = sub.add_parser('init'); i.add_argument('repo', nargs='?', default='.'); i.add_argument('--stage', default='S1')
     i.add_argument('--shell', action='store_true'); i.add_argument('--docs', action='store_true')
+    i.add_argument('--minimal', action='store_true', help='jen project.json a .std/ (repa s vlastníky oblastí)')
     lst = sub.add_parser('list'); lst.add_argument('--stage')
     m = sub.add_parser('map'); m.add_argument('repo', nargs='?', default='.')
     st = sub.add_parser('stats'); st.add_argument('repo', nargs='?', default='.'); st.add_argument('--release', action='store_true')
@@ -222,7 +237,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.cmd == 'check':
-        rep = run_check(args.repo, args.stage)
+        rep = run_check(args.repo, args.stage, args.eslint)
         outdir = args.out or os.path.join(args.repo, '.std', 'out')
         os.makedirs(outdir, exist_ok=True)
         with open(os.path.join(outdir, 'last.json'), 'w', encoding='utf-8') as h:
@@ -235,9 +250,10 @@ def main(argv=None):
             print(f'\nReport: {os.path.join(outdir, "report.html")}')
         return 1 if (args.ratchet and rep['regressions']) else 0
     if args.cmd == 'accept':
-        rep = run_check(args.repo, args.stage)
+        rep = run_check(args.repo, args.stage, args.eslint)
         os.makedirs(os.path.join(args.repo, '.std'), exist_ok=True)
         base = {'std_version': rep['std_version'], 'date': rep['date'], 'stage': rep['stage'],
+                'eslint': bool(args.eslint and str(rep.get('eslint', '')).startswith('ESLint')),
                 'results': {r['id']: {'f': r['f'], 'values': {m['k']: m['value'] for m in r['metrics']}}
                             for r in rep['results']}}
         with open(os.path.join(args.repo, '.std', 'baseline.json'), 'w', encoding='utf-8') as h:
@@ -248,7 +264,7 @@ def main(argv=None):
         print(report.catalog(load_catalog(), args.stage))
         return 0
     if args.cmd == 'init':
-        print(ops.init(args.repo, args.stage, args.shell, args.docs, HERE))
+        print(ops.init(args.repo, args.stage, args.shell, args.docs, HERE, args.minimal))
         return 0
     if args.cmd == 'map':
         print(ops.make_map(args.repo))

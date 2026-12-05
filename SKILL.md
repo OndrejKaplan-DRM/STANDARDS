@@ -3,7 +3,7 @@ name: sw-standardy
 description: Standardy Ondřejových webových aplikací a her (Three.js/JS): audit 50 standardů po etapách S0–S3, „mávnutí proutkem“ (std check → opravy podle priority), panel std-shell, deník pokusů s výtahy. Při #Standards, auditu, zakládání nebo zprofesionalizování projektu.
 ---
 
-# Standardy softwaru (sw-standardy 1.0)
+# Standardy softwaru (sw-standardy 1.1)
 
 Živá verze a globální deník: **github.com/OndrejKaplan-DRM/STANDARDS** (kořen repa = kořen skillu). V nové sešně: `add_repo` (owner `OndrejKaplan-DRM`, repo `STANDARDS`, přístup push), mělký klon a pak `python3 STANDARDS/scripts/std.py …`. Uložený skill může být starší než repo: když se liší `version` v `standards.json`, platí repo. Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.
 
@@ -47,7 +47,8 @@ Etapu určuje Ondřej (`project.json` → `std.stage`). Když ji neřekl: nový 
 1. **Naváž.** Přečti `.std/lessons.md` a v `.std/digest.md` sekce Varování a Znovu zvážit (≤ 2 000 tokenů). Je-li připojené repo STANDARDS, i `denik/lessons.md` (lekce přes všechny projekty).
 2. `std session start "standardy" --repo <repo>` a `std check <repo>` → krátký text + `.std/out/report.html`.
 3. **Ukaž Ondřejovi:** verdikt jednou větou, křivku, 5 doporučení (std je řadí: padlé brány, neověřené brány, pak největší zisk na jednotku úsilí) a pošli report. Zeptej se rychlou volbou: a) opravit všech 5, b) jen brány, c) vyberu sám. Když už řekl „proveď“, nečekej.
-4. **Ověř nález v kódu**, hlavně u kontrol `heur` a `semi`. Falešný poplach → výjimka s důvodem a návrh na zlepšení kontroly (zapiš `std log warn`).
+4. **Ověř nález v kódu**, hlavně u kontrol `heur` a `semi`. Falešný poplach → oprav kontrolu ve STANDARDS (+ případ v samotestu), ne projekt; do deníku projektu `std log warn`. V prvních dvou proutcích (FireLab, xEngine) bylo 6 falešných poplachů, všechny odhalilo právě tohle čtení kódu.
+   Kde je `node`, pusť `std check --eslint`: délky funkcí, složitost, nepoužité symboly, eval a console bere ze syntaktického stromu (jen vestavěná pravidla ESLintu přes `npx`). Ráčna srovnává jen stejný zdroj měření.
 5. **Opravuj po kategoriích**: brány → úsilí 1 → zbytek. Po každé kategorii testy projektu a `std check --ratchet` (vrací 1 při regresi). Žádná oprava nesmí zhoršit jiný standard.
 6. **Zastav se**, když je křivka etapy splněná. Zbytek do `TODO.md`. Proutek zabere nejvýš 20 % sešny, pokud Ondřej nechce víc.
 7. `std accept` (nová základna), záznamy `std log dec/exp`, `std session end "…"`, commit.
@@ -58,6 +59,7 @@ Report pro Ondřeje: jedna stránka, nahoře ✓ nebo ✗ a proč, pod tím kři
 
 ```text
 std init <repo> --stage S0 --shell --docs
+std init <repo> --stage S2 --minimal     # repo s vlastníky oblastí: jen project.json a .std/
 ```
 
 Vytvoří `project.json` (co je v `package.json`, nekopíruje), `.std/` (deník, výjimky, atestace), doplní `.gitignore`, se `--shell` zkopíruje `std-core.js` a `std-shell.js` do `src/std/`, s `--docs` README, CLAUDE.md, CHANGELOG.md a `credits.json`. Nic nepřepisuje. Pak doplň `author`, `license`, `ai.models` a `profiles` (vzor `templates/project.example.json`). Kostra zapojení panelu: `templates/demo.html`.
@@ -75,7 +77,9 @@ std session end "shrnutí"        # vygeneruje .std/digest.md
 
 Zapisuj **při události** (pokus skončil, rozhodnutí, příčina chyby, nečekaná cena, osvědčený postup), ne podle hodin. 200 stejných pokusů = jeden záznam `--n 200`. Lekce (≤ 40 řádků, s rozsahem a důkazem) piš do `.std/lessons.md`, když je za výtahem 50+ záznamů nebo na konci sešny.
 
-Na konci sešny v jiném projektu, je-li připojené STANDARDS: zkopíruj `.std/journal.jsonl` do `STANDARDS/denik/journal/<projekt>.jsonl` (přepsat), spusť `std digest --global STANDARDS/denik/journal --out STANDARDS/denik/global.md`, lekce s rozsahem „všude“ přenes do `STANDARDS/denik/lessons.md`, commit a push.
+**Deníky do STANDARDS automaticky (rozhodnutí Ondřeje 2026-12-05).** Na konci **každé** sešny v projektu s `.std/` (připoj STANDARDS přes `add_repo`, když ještě není): zkopíruj `.std/journal.jsonl` do `STANDARDS/denik/journal/<id projektu>.jsonl` (přepsat), spusť `std digest --global STANDARDS/denik/journal --out STANDARDS/denik/global.md`, ověřené lekce s rozsahem „všude“ přenes do `STANDARDS/denik/lessons.md`, commit a push do STANDARDS. Neptej se, je to stálé pravidlo.
+
+**Nové repo = připojit ke STANDARDS.** Jakmile projekt dostane git repo (nebo je zřejmé, že poroste), udělej v něm `std init --stage S1` a do jeho CLAUDE.md přidej oddíl „Standardy“: odkaz na `github.com/OndrejKaplan-DRM/STANDARDS`, příkazy `session start` / `session end` a pravidlo o kopírování deníku. Bez ptaní.
 
 ## 6. Adopce v existujících repech
 
@@ -85,6 +89,8 @@ Na konci sešny v jiném projektu, je-li připojené STANDARDS: zkopíruj `.std/
 | vlastní panel (xShell) | E1, pokud má 5 prvků | nepřepisovat std-shellem |
 | `docs/06_ROZPOCTY.md` | F1/F3 deklarace | měření doplnit atestací |
 | `dist/` kvůli GitHub Pages | A1 porušení | `project.json` → `std.dist_committed: "GitHub Pages"`, nebo nasazení z větve |
+| vlastní záznam verzí (xEngine `docs/STATE.md`) | H3 changelog | `std.changelog: "docs/STATE.md"` |
+| vlastníky oblastí a sešny (xEngine) | — | `std init --minimal` na vlastní větvi `standardy`, nálezy jako návrh `docs/navrhy/N-301-…` rozepsaný podle vlastníků; do cizích oblastí se nezapisuje |
 | jiné složky zdroje a výstupu | — | `std.src_dirs`, `std.dist_dirs` |
 | schéma nastavení jinde | C1 | `std.settings_schema: "cesta"` |
 
@@ -92,8 +98,8 @@ Na konci sešny v jiném projektu, je-li připojené STANDARDS: zkopíruj `.std/
 
 | Příkaz | Co dělá |
 |---|---|
-| `std check [repo] [--stage S2] [--ratchet] [--json]` | audit, text, `.std/out/report.html` a `last.json` |
-| `std accept [repo]` | uloží základnu pro ráčnu |
+| `std check [repo] [--stage S2] [--ratchet] [--json] [--eslint]` | audit, text, `.std/out/report.html` a `last.json`; `--eslint` přesná čísla ze stromu |
+| `std accept [repo] [--eslint]` | uloží základnu pro ráčnu (pamatuje si zdroj měření) |
 | `std list` | katalog 50 standardů a křivky |
 | `std map [repo]` | `docs/MAP.md`: soubory, řádky, účel z prvního komentáře |
 | `std stats [repo] [--release]` | `.std/stats.json` pro O aplikaci; `--release` zapíše `dist/BUILD.json` se SHA-256 |
@@ -110,6 +116,9 @@ Na konci sešny v jiném projektu, je-li připojené STANDARDS: zkopíruj `.std/
 - Proxy v sandboxu může odmítnout git tagy: H3 stačí verze v souboru + CHANGELOG.
 - `standards.json` se v projektu neupravuje. Odchylka projektu = výjimka s datem nebo meze v `project.json` (`budgets`).
 - Panel otevírá F10 a ⚙, ne Esc: Esc si bere prohlížeč (zámek myši, celá obrazovka). Ztráta zámku myši otevře pauzu sama.
+- V artefaktu na claude.ai projde do stránky jen `#hash`, ne `?parametry` (FireLab D-057): dev režim i přepínače proto přes `#dev` (`urlFlags()` ve std-core čte obojí).
+- Souběžné sešny zapisují do jednoho deníku: `.std/.gitattributes` s `journal.jsonl merge=union` (std init ho založí) spojí řádky při slučování bez konfliktu.
+- Změny v cizím projektu dělej na větvi `standardy`, do `main` jen se souhlasem Ondřeje.
 
 ## 9. Soubory
 
@@ -119,7 +128,8 @@ Na konci sešny v jiném projektu, je-li připojené STANDARDS: zkopíruj `.std/
 | `scripts/std.py` | CLI, skórování, křivka, doporučení, ráčna |
 | `scripts/scan.py`, `chk_code.py`, `chk_app.py` | inventář repa, lexer JS, kontroly A–D a E–J |
 | `scripts/journal.py`, `ops.py`, `report.py` | deník a výtahy; init, map, stats, výjimky, atestace; text a HTML report |
-| `scripts/selftest.py`, `test_shell.cjs` | samotest nástroje (35 kontrol) a panelu v Chromiu (18 kontrol) |
+| `scripts/eslint_bridge.py` | volitelné napojení na ESLint (`--eslint`) |
+| `scripts/selftest.py`, `test_shell.cjs` | samotest nástroje (46 kontrol) a panelu v Chromiu (19 kontrol) |
 | `templates/std-core.js` | nastavení se schématem, registr kláves, disposer, smyčka, profil, kontrola při startu |
 | `templates/std-shell.js`, `demo.html` | ovládací panel a ukázka zapojení |
 | `templates/*` | project.example.json, credits.json, README.md, CLAUDE.md, CHANGELOG.md |

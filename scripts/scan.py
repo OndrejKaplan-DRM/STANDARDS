@@ -95,7 +95,7 @@ class Repo:
 
     def is_test(self, f):
         p = self.parts(f)
-        return any(x in TEST_PARTS for x in p[:-1]) or re.search(r'\.(test|spec)\.|^test_|_test\.|^selftest', p[-1]) is not None
+        return any(x in TEST_PARTS for x in p[:-1]) or re.search(r'\.(test|spec)\.|^test[_-]|_test\.|^selftest', p[-1]) is not None
 
     def is_tool(self, f):
         return self.parts(f)[0] in TOOL_PARTS

@@ -19,6 +19,8 @@ def text(rep):
     sc = rep['score']
     lines = [f'std {rep["std_version"]} · {rep["project"]} {rep.get("version") or ""} · etapa {rep["stage"]} '
              f'{sc["stage_name"]} · {rep["date"]}']
+    if rep.get('eslint'):
+        lines.append(f'ESLint: {rep["eslint"]}')
     if sc['met']:
         lines.append(f'VERDIKT: ✓ etapa {rep["stage"]} splněna (průměr plnění {sc["mean"]:.2f})')
     else:

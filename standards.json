@@ -1,14 +1,50 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-05",
   "about": "Jediný zdroj pravdy pro 50 standardů. Úroveň 'tier' má 4 znaky pro etapy S0 S1 S2 S3: '-' vypnuto, 'i' jen informace, 'w' počítá se do křivky, 'G' brána (nesmí překročit tvrdou mez). Každá metrika má měkkou mez (cíl, plné splnění) a tvrdou mez (nepřijatelné); mezi nimi plnění klesá lineárně. Je-li soft > hard, platí 'víc je lépe'.",
   "stages": {
-    "S0": {"name": "Skica", "goal": "ověřit nápad; nic nebrzdit", "curve": [0.0, 0.0, 0.0]},
-    "S1": {"name": "Prototyp", "goal": "hraje se to, ukazuje se to blízkým", "curve": [0.10, 0.25, 0.50]},
-    "S2": {"name": "Produkt", "goal": "sdílím s lidmi, chci to dlouho rozvíjet", "curve": [0.25, 0.50, 0.75]},
-    "S3": {"name": "Vydání", "goal": "veřejné nebo komerční šíření", "curve": [0.50, 0.75, 0.90]}
+    "S0": {
+      "name": "Skica",
+      "goal": "ověřit nápad; nic nebrzdit",
+      "curve": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "S1": {
+      "name": "Prototyp",
+      "goal": "hraje se to, ukazuje se to blízkým",
+      "curve": [
+        0.1,
+        0.25,
+        0.5
+      ]
+    },
+    "S2": {
+      "name": "Produkt",
+      "goal": "sdílím s lidmi, chci to dlouho rozvíjet",
+      "curve": [
+        0.25,
+        0.5,
+        0.75
+      ]
+    },
+    "S3": {
+      "name": "Vydání",
+      "goal": "veřejné nebo komerční šíření",
+      "curve": [
+        0.5,
+        0.75,
+        0.9
+      ]
+    }
   },
-  "curve_labels": ["podíl standardů splněných na 100 %", "podíl splněných aspoň na 75 %", "podíl splněných aspoň na 50 %"],
+  "curve_labels": [
+    "podíl standardů splněných na 100 %",
+    "podíl splněných aspoň na 75 %",
+    "podíl splněných aspoň na 50 %"
+  ],
   "categories": {
     "A": "Struktura repa",
     "B": "Kód a čitelnost pro AI",
@@ -22,278 +58,1006 @@
     "J": "Deník a řízení výjimek"
   },
   "standards": [
-    {"id": "A1", "name": "Zdroj, odvozená data a výstup odděleně",
-     "why": "Ručně psané, generované a sestavené soubory se nesmí míchat: jinak se edituje výstup místo zdroje a změny se ztrácí při dalším buildu.",
-     "check": "auto", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "dist_tracked", "label": "verzované soubory ve výstupních složkách bez deklarace", "soft": 0, "hard": 1, "unit": "souborů"},
-                 {"k": "no_src", "label": "chybí oddělená složka zdroje (1 = chybí)", "soft": 0, "hard": 1}],
-     "fix": "dist/ do .gitignore a nasazovat přes release nebo větev Pages; když výstup verzovaný být musí, uveď to v project.json std.dist_committed i s důvodem."},
-    {"id": "A2", "name": "Žádné verzování kopírováním",
-     "why": "Složky typu hra_v2_final, soubory _old a datované kopie dělají z repa archiv. Verze drží git; kopie mate AI i člověka, který soubor je živý.",
-     "check": "heur", "tier": "iwwG", "effort": 1,
-     "metrics": [{"k": "copies", "label": "kopie, zálohy a datované duplikáty mimo docs/ a duplicitní zdrojové soubory", "soft": 0, "hard": 6, "unit": "kusů"}],
-     "fix": "Smaž kopie (historie je v gitu); datované zprávy přesuň do docs/; živá verze má jedno jméno bez data."},
-    {"id": "A3", "name": "Rozpočet velikosti repa",
-     "why": "Velké binárky v historii gitu nejde odstranit bez přepisu historie. GitHub varuje od 50 MiB na soubor a nad 100 MiB soubor odmítne; pro výkon doporučuje držet repo malé.",
-     "check": "auto", "tier": "iwGG", "effort": 2,
-     "metrics": [{"k": "max_file_mb", "label": "největší verzovaný soubor", "soft": 10, "hard": 50, "unit": "MB"},
-                 {"k": "tree_mb", "label": "součet verzovaných souborů", "soft": 250, "hard": 1000, "unit": "MB"}],
-     "fix": "Originály (.blend, wav, 8k textury) mimo git nebo do Git LFS; do repa jen optimalizované odvozeniny a skript, který je vyrobí."},
-    {"id": "A4", "name": "Tvar stromu: hloubka, šířka, kořen",
-     "why": "Hluboké a přeplněné složky zdržují navigaci člověka i AI. Kořen s desítkami souborů skrývá, co je důležité.",
-     "check": "auto", "tier": "-iww", "effort": 2,
-     "metrics": [{"k": "depth", "label": "největší hloubka složek", "soft": 5, "hard": 8, "unit": "úrovní"},
-                 {"k": "dir_width", "label": "nejvíc souborů v jedné složce (mimo assety)", "soft": 50, "hard": 200, "unit": "souborů"},
-                 {"k": "asset_dir_width", "label": "nejvíc souborů v jedné složce assetů", "soft": 300, "hard": 1000, "unit": "souborů"},
-                 {"k": "root_entries", "label": "položek v kořeni repa", "soft": 15, "hard": 30, "unit": "položek"},
-                 {"k": "files", "label": "verzovaných souborů celkem (bez výstupu)", "soft": 3000, "hard": 15000, "unit": "souborů"}],
-     "fix": "Zprávy a analýzy z kořene do docs/; složky nad mez rozdělit podle významu (ne podle abecedy); max 2–3 úrovně pod src/."},
-    {"id": "A5", "name": "Hygiena repa",
-     "why": "Smetí v gitu (node_modules, .DS_Store, logy, absolutní cesty k cizímu disku, chybějící lockfile) dělá build neopakovatelný a repo nečitelné.",
-     "check": "auto", "tier": "iwGG", "effort": 1,
-     "metrics": [{"k": "junk", "label": "problémy hygieny", "soft": 0, "hard": 4, "unit": "problémů"}],
-     "fix": "std init doplní .gitignore; smetí git rm --cached; absolutní cesty nahradit relativními nebo konfigurací; npm install vytvoří lockfile."},
-
-    {"id": "B1", "name": "Délka souboru",
-     "why": "Hlavní spotřebitel struktury je AI s omezeným kontextem. Soubor nad ~1500 řádků se nedá přečíst celý a úpravy v něm jsou nepřesné.",
-     "check": "auto", "tier": "iwww", "effort": 3,
-     "metrics": [{"k": "max_lines", "label": "nejdelší ručně psaný soubor", "soft": 600, "hard": 1500, "unit": "řádků"},
-                 {"k": "files_over_soft", "label": "souborů nad 600 řádků", "soft": 0, "hard": 8, "unit": "souborů"}],
-     "fix": "Rozdělit podle odpovědnosti (data, logika, vykreslení, UI); nejdřív vytáhnout čistá data a tabulky, pak samostatné subsystémy."},
-    {"id": "B2", "name": "Délka funkce",
-     "why": "Funkce nad pár obrazovek míchá víc odpovědností a nejde otestovat po částech.",
-     "check": "heur", "tier": "-iww", "effort": 2,
-     "metrics": [{"k": "max_fn_lines", "label": "nejdelší funkce", "soft": 80, "hard": 250, "unit": "řádků"},
-                 {"k": "fns_over_soft", "label": "funkcí nad 80 řádků", "soft": 3, "hard": 30, "unit": "funkcí"}],
-     "fix": "Vytáhnout pojmenované kroky; konfigurační objekty a tabulky mimo tělo funkce."},
-    {"id": "B3", "name": "Mapa projektu pro člověka i AI",
-     "why": "Nová sešna má během minuty vědět, kde co je. Bez mapy se pokaždé znovu prohledává celé repo a pálí tokeny.",
-     "check": "auto", "tier": "-iwG", "effort": 1,
-     "metrics": [{"k": "map_coverage", "label": "podíl zdrojových souborů zmíněných v mapě (CLAUDE.md, AGENTS.md, docs/MAP.md, architektura)", "soft": 80, "hard": 30, "unit": "%"}],
-     "fix": "std map vygeneruje docs/MAP.md (soubor, řádky, první komentář jako účel); doplň účel tam, kde chybí."},
-    {"id": "B4", "name": "Žádné cyklické závislosti modulů",
-     "why": "Cyklus A→B→A znamená, že moduly nejdou pochopit, testovat ani nahradit odděleně; při načítání vede k undefined.",
-     "check": "auto", "tier": "-iww", "effort": 2,
-     "metrics": [{"k": "cycle_modules", "label": "modulů zapletených v cyklech importu", "soft": 0, "hard": 6, "unit": "modulů"}],
-     "fix": "Společnou část vytáhnout do třetího modulu, nebo jeden směr nahradit událostí či registrací."},
-    {"id": "B5", "name": "Žádný zakomentovaný kód",
-     "why": "Zakomentované bloky jsou šum, který AI čte jako živý kód. Historie je v gitu.",
-     "check": "heur", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "commented_blocks", "label": "bloků zakomentovaného kódu (6+ řádků)", "soft": 0, "hard": 10, "unit": "bloků"}],
-     "fix": "Smazat; pokud jde o pokus, zapsat do deníku s odkazem na commit."},
-
-    {"id": "C1", "name": "Nastavení má jedno schéma",
-     "why": "Každá nastavitelná hodnota má mít jedno místo: klíč, typ, výchozí hodnotu, rozsah, jednotku a kdo ji smí měnit. Rozházené localStorage klíče se rozjedou.",
-     "check": "heur", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "storage_files", "label": "souborů sahajících přímo na úložiště", "soft": 1, "hard": 4, "unit": "souborů"},
-                 {"k": "no_schema", "label": "chybí schéma nastavení (1 = chybí)", "soft": 0, "hard": 1}],
-     "fix": "Jeden modul settings se schématem (šablona std-core.js createSettings); ostatní čtou přes něj."},
-    {"id": "C2", "name": "Magická čísla pod kontrolou",
-     "why": "Stejné číslo opsané do několika souborů se při změně opraví jen někde. Vlastní PI je zbytečná chyba.",
-     "check": "heur", "tier": "-iww", "effort": 2,
-     "metrics": [{"k": "shared_literals", "label": "netriviálních čísel opakovaných ve 3+ souborech", "soft": 5, "hard": 25, "unit": "hodnot"},
-                 {"k": "pi_literals", "label": "ručně psaných konstant π a převodů stupňů", "soft": 0, "hard": 3, "unit": "výskytů"}],
-     "fix": "Pojmenovaná konstanta v nejužším modulu, který pokrývá všechna použití; uživatelské hodnoty do schématu; Math.PI a THREE.MathUtils."},
-    {"id": "C3", "name": "Odolné načtení uložených dat",
-     "why": "Úložiště v artefaktu nebo v soukromém okně hází výjimky; stará uložená data po změně verze shodí start.",
-     "check": "heur", "tier": "-iwG", "effort": 1,
-     "metrics": [{"k": "unguarded_storage", "label": "přístupů k úložišti mimo try", "soft": 0, "hard": 5, "unit": "míst"}],
-     "fix": "Přístup jen přes settings modul s try/catch, verzí schématu, migrací a ořezem neplatných hodnot."},
-    {"id": "C4", "name": "Jeden jmenný prostor",
-     "why": "Globální proměnné kolidují mezi moduly, sešnami i knihovnami (tvůj bod 5: kolize funkcí).",
-     "check": "heur", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "globals", "label": "různých jmen zapsaných na window/globalThis", "soft": 2, "hard": 10, "unit": "jmen"}],
-     "fix": "Vše pro testy a konzoli pod jeden objekt, např. window.__app."},
-    {"id": "C5", "name": "Žádná tajemství v repu",
-     "why": "Klíč nebo token v gitu je kompromitovaný navždy, i po smazání (historie, forky, cache).",
-     "check": "auto", "tier": "GGGG", "effort": 1,
-     "metrics": [{"k": "secrets", "label": "nalezených tajemství", "soft": 0, "hard": 1, "unit": "kusů"}],
-     "fix": "Klíč okamžitě zneplatnit u poskytovatele; pak odstranit ze souborů. Nikdy nespoléhat jen na smazání."},
-
-    {"id": "D1", "name": "Co se vytvoří, má úklid",
-     "why": "GPU paměť (geometrie, materiály, textury) garbage collector neuvolní; posluchače, intervaly a workery běží dál. To je reálný obsah tvého bodu 4.",
-     "check": "heur", "tier": "-iww", "effort": 2,
-     "metrics": [{"k": "unreleased_kinds", "label": "druhů prostředků, které se tvoří a nikde neuvolňují", "soft": 0, "hard": 3, "unit": "druhů"}],
-     "fix": "Disposer (std-core createDisposer): vše vlastní přes own()/on()/interval(), konec volá disposeAll()."},
-    {"id": "D2", "name": "Test cyklu start → konec × N",
-     "why": "Jediný spolehlivý důkaz, že aplikace po sobě uklízí: po N cyklech se počty prostředků vrátí na výchozí stav.",
-     "check": "semi", "tier": "--wG", "effort": 2,
-     "metrics": [{"k": "cycle_growth_pct", "label": "nárůst prostředků po 5 cyklech (z atestace)", "soft": 0, "hard": 10, "unit": "%"}],
-     "fix": "shell.cycleTest(5) v dev režimu nebo test v Playwrightu; výsledek zapsat std attest D2."},
-    {"id": "D3", "name": "Platné ukončení",
-     "why": "Webová stránka se sama zavřít nemůže (window.close jen pro okna otevřená skriptem). Konec = zastavit smyčku, uvolnit prostředky, ukázat obrazovku konce.",
-     "check": "heur", "tier": "-iwG", "effort": 1,
-     "metrics": [{"k": "has_quit", "label": "existuje řízený konec s úklidem (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "Tlačítko Konec v panelu volá stop(), disposeAll(), renderer.dispose() a ukáže obrazovku Spustit znovu."},
-    {"id": "D4", "name": "Ztráta WebGL kontextu",
-     "why": "Na slabé grafice (HD 520) prohlížeč kontext občas odebere; bez obsluhy zůstane černá obrazovka bez vysvětlení.",
-     "check": "heur", "tier": "--iw", "effort": 1,
-     "metrics": [{"k": "ctx_lost_missing", "label": "WebGL bez obsluhy webglcontextlost (1 = chybí)", "soft": 0, "hard": 1}],
-     "fix": "Posluchač webglcontextlost: preventDefault, pauza, hláška; restored: znovu nahrát prostředky."},
-    {"id": "D5", "name": "Pauza na pozadí a ořez dt",
-     "why": "Skrytá karta nemá pálit CPU; po návratu obří dt prostřelí fyziku zdí.",
-     "check": "heur", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "loop_hygiene_missing", "label": "chybí visibilitychange nebo ořez dt", "soft": 0, "hard": 2, "unit": "z 2"}],
-     "fix": "std-core makeLoop: dt = min(dt, 0,1 s), pauza při document.hidden."},
-
-    {"id": "E1", "name": "Standardní ovládací panel",
-     "why": "Každá aplikace má stejné základní ovládání: nastavení, zvuk (hudba a efekty zvlášť), o aplikaci, celá obrazovka, konec. Uživatel ho nehledá.",
-     "check": "heur", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "panel_features", "label": "přítomných prvků panelu (přepočteno na 5)", "soft": 5, "hard": 1, "unit": "z 5"}],
-     "fix": "Šablona std-shell.js (mountShell) nebo vlastní ekvivalent se stejnými pěti prvky."},
-    {"id": "E2", "name": "Klávesy v jednom registru, bez kolizí",
-     "why": "Zkratky rozházené po souborech kolidují (tvůj bod 5). Některé klávesy si bere prohlížeč (Esc ukončí zámek myši, F11, Ctrl+W).",
-     "check": "heur", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "key_scatter_files", "label": "souborů mimo registr, které čtou klávesy", "soft": 1, "hard": 6, "unit": "souborů"},
-                 {"k": "reserved_keys", "label": "použití kláves rezervovaných prohlížečem", "soft": 0, "hard": 3, "unit": "míst"}],
-     "fix": "std-core createKeymap: jedna tabulka akce → klávesy, kontrola kolizí při startu, ztráta zámku myši = otevřít pauzu."},
-    {"id": "E3", "name": "Vývojářský režim",
-     "why": "Měřiče, ladicí vrstvy a testovací háčky mají být po ruce, ale skryté. Je to pohodlí, ne zabezpečení: klientský kód si může zapnout každý.",
-     "check": "heur", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "has_dev_mode", "label": "dev režim přes ?dev=1 nebo konzoli (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "mountShell zapíná dev režim přes ?dev=1 nebo __std.dev(true); žádná hesla v klientu."},
-    {"id": "E4", "name": "Nastavení se ukládá a jde vrátit",
-     "why": "Uživatel nastaví jednou; když se zamotá, jedno tlačítko vrátí výchozí stav.",
-     "check": "heur", "tier": "--ww", "effort": 1,
-     "metrics": [{"k": "persist_reset", "label": "ukládání + obnovení výchozích", "soft": 2, "hard": 0, "unit": "z 2"}],
-     "fix": "createSettings ukládá automaticky; panel má Obnovit výchozí."},
-    {"id": "E5", "name": "Minimum přístupnosti",
-     "why": "Menu ovladatelné klávesnicí, viditelný fokus, čitelné písmo. Levné a pomáhá i tobě na malém displeji.",
-     "check": "heur", "tier": "--iw", "effort": 1,
-     "metrics": [{"k": "a11y_issues", "label": "zrušený obrys fokusu, písmo pod 11 px, kladný tabindex", "soft": 0, "hard": 6, "unit": "nálezů"}],
-     "fix": "Místo outline:none použít :focus-visible; písmo UI aspoň 13 px."},
-
-    {"id": "F1", "name": "Profily kvality a referenční stroj",
-     "why": "Od T460 (HD 520, 8 GB) po herní PC: stejná data, různé profily. Slabý stroj je měřítko, silný dostane víc detailu.",
-     "check": "heur", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "profiles", "label": "profily deklarované + automatická detekce", "soft": 2, "hard": 0, "unit": "z 2"}],
-     "fix": "project.json profiles (low/mid/high, referenční stroj) a detectProfile() s ruční volbou v nastavení."},
-    {"id": "F2", "name": "Rozpočet snímku změřený na slabém stroji",
-     "why": "Výkon se neodhaduje, měří se: p95 času snímku na referenčním slabém stroji. Swiftshader v sandboxu výkon neukazuje.",
-     "check": "semi", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "frame_p95_ms_low", "label": "p95 času snímku na profilu low (z atestace)", "soft": 33, "hard": 50, "unit": "ms"}],
-     "fix": "Režim ?bench, změřit na T460, zapsat std attest F2 <ms>."},
-    {"id": "F3", "name": "Rozpočet scény",
-     "why": "Volání kreslení a trojúhelníky jsou předpověď výkonu, kterou jde změřit i v sandboxu (renderer.info).",
-     "check": "semi", "tier": "--ww", "effort": 2,
-     "metrics": [{"k": "draw_calls_low", "label": "volání kreslení na profilu low (z atestace)", "soft": 300, "hard": 800, "unit": "volání"},
-                 {"k": "tris_low_k", "label": "trojúhelníků na profilu low (z atestace)", "soft": 500, "hard": 1500, "unit": "tisíc"}],
-     "fix": "Rozpočty do project.json budgets; měřit renderer.info.render v testu; instancing, LOD, slučování."},
-    {"id": "F4", "name": "Rozpočet výstupu (tlustý klient)",
-     "why": "Co se stahuje a co leží na disku: vstupní HTML, celý výstup, počet souborů. Tvůj bod 1 pro verzi aplikace.",
-     "check": "auto", "tier": "iiwG", "effort": 2,
-     "metrics": [{"k": "entry_mb", "label": "vstupní HTML/JS", "soft": 10, "hard": 30, "unit": "MB"},
-                 {"k": "dist_mb", "label": "celý výstup", "soft": 100, "hard": 500, "unit": "MB"},
-                 {"k": "dist_files", "label": "souborů ve výstupu", "soft": 500, "hard": 3000, "unit": "souborů"}],
-     "fix": "Komprese (WebP/KTX2, meshopt, Opus), líné načítání, atlasy místo tisíců malých souborů."},
-    {"id": "F5", "name": "Adaptivní kvalita a otevřené meze",
-     "why": "Dveře ke škálování: rozlišení a hustota se přizpůsobí výkonu; počty entit jsou konfigurace, ne čísla zadrátovaná v kódu.",
-     "check": "heur", "tier": "--iw", "effort": 2,
-     "metrics": [{"k": "adaptive", "label": "dynamické rozlišení nebo automatická kvalita (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "Měřit klouzavý průměr snímku; nad rozpočtem snížit pixelRatio po krocích, pod rozpočtem zvýšit."},
-
-    {"id": "G1", "name": "Dýmový test jedním příkazem",
-     "why": "Jeden příkaz ověří, že aplikace naběhne, vykreslí snímek a konzole je bez chyb. Bez toho je každá změna sázka.",
-     "check": "auto", "tier": "iwGG", "effort": 2,
-     "metrics": [{"k": "smoke", "label": "existuje testovací příkaz nebo složka testů (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "npm test → Playwright: otevřít, počkat na první snímek, 0 chyb v konzoli (viz skill headless-webgl-testing)."},
-    {"id": "G2", "name": "Opakovatelný build",
-     "why": "Výstup musí jít vyrobit jedním zdokumentovaným příkazem ze zdroje. Jinak je dist/ jediný originál a A1 padá.",
-     "check": "auto", "tier": "-wGG", "effort": 2,
-     "metrics": [{"k": "build_cmd", "label": "build skript + zmínka v README", "soft": 2, "hard": 0, "unit": "z 2"}],
-     "fix": "npm run build (esbuild) a řádek v README; build bez ručních kroků."},
-    {"id": "G3", "name": "Opravená chyba má test",
-     "why": "Chyba, která se jednou vrátila, se vrátí znovu. Test nebo záznam s reprodukcí ji drží.",
-     "check": "semi", "tier": "-iww", "effort": 2,
-     "metrics": [{"k": "bugs_with_test_pct", "label": "podíl záznamů 'bug' v deníku s odkazem na test", "soft": 80, "hard": 20, "unit": "%"}],
-     "fix": "std log bug ... --ref test/xyz.mjs."},
-    {"id": "G4", "name": "Kontrola při startu",
-     "why": "Aplikace si při startu ověří WebGL, nutná data a platnost nastavení a při problému řekne člověku proč (tvůj bod 6: autovalidace).",
-     "check": "heur", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "boot_check", "label": "kontrola schopností s hláškou (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "Před vytvořením rendereru test WebGL2; chyba → čitelná hláška místo černé obrazovky."},
-    {"id": "G5", "name": "Žádný ladicí šum v konzoli",
-     "why": "Stovky console.log zakryjí skutečné chyby a zpomalují smyčku.",
-     "check": "heur", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "console_calls", "label": "console.log/debug v běhovém kódu", "soft": 10, "hard": 60, "unit": "volání"}],
-     "fix": "Jeden logger s úrovní; ladicí výpisy jen v dev režimu."},
-
-    {"id": "H1", "name": "Manifest projektu",
-     "why": "Jméno, verze, etapa, autor, licence, repo a použitá AI na jednom místě; z něj se generuje O aplikaci.",
-     "check": "auto", "tier": "iwGG", "effort": 1,
-     "metrics": [{"k": "manifest_fields", "label": "vyplněných polí (name, version, stage, author, license, repo, ai)", "soft": 7, "hard": 3, "unit": "z 7"}],
-     "fix": "std init vytvoří project.json; co už je v package.json, se nekopíruje."},
-    {"id": "H2", "name": "O aplikaci se generuje při buildu",
-     "why": "Verze, commit, datum buildu a statistiky se vkládají automaticky. Ručně psané údaje lžou od druhé verze.",
-     "check": "heur", "tier": "-iwG", "effort": 1,
-     "metrics": [{"k": "build_info", "label": "build vkládá verzi/commit/datum (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "esbuild define: __BUILD__ z std stats --json; panel O aplikaci je čte."},
-    {"id": "H3", "name": "Verze a changelog",
-     "why": "SemVer říká, co se rozbije; CHANGELOG říká, co se změnilo. (Tagy může proxy odmítnout, proto stačí soubor.)",
-     "check": "auto", "tier": "-iwG", "effort": 1,
-     "metrics": [{"k": "version_changelog", "label": "platná SemVer + CHANGELOG.md", "soft": 2, "hard": 0, "unit": "z 2"}],
-     "fix": "Verze v package.json nebo project.json; CHANGELOG.md podle Keep a Changelog."},
-    {"id": "H4", "name": "Statistika vzniku",
-     "why": "Sešny, iterace, commity, testy, čas od prvního do posledního commitu. Co nejde zjistit (tokeny), se píše jako neznámé, nikdy odhadem.",
-     "check": "auto", "tier": "-iiw", "effort": 1,
-     "metrics": [{"k": "stats_fresh", "label": ".std/stats.json existuje (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "std stats (z gitu a deníku); build ho vloží do O aplikaci."},
-    {"id": "H5", "name": "README a pravidla pro AI",
-     "why": "README pro lidi (co to je, jak spustit, build, test), CLAUDE.md nebo AGENTS.md pro AI (pravidla, kde co je).",
-     "check": "auto", "tier": "iwGG", "effort": 1,
-     "metrics": [{"k": "docs_items", "label": "README, spuštění, build/test, struktura, soubor pro AI", "soft": 5, "hard": 2, "unit": "z 5"}],
-     "fix": "Šablona README a CLAUDE.md z templates/."},
-
-    {"id": "I1", "name": "Manifest assetů a licencí",
-     "why": "U každého modelu, textury, zvuku, písma a knihovny: odkud, kdo, jaká licence, co jsi změnil. Dodatečně se to dohledává draze nebo vůbec.",
-     "check": "heur", "tier": "-iwG", "effort": 2,
-     "metrics": [{"k": "asset_credit_pct", "label": "podíl assetů pokrytých credits/LICENSE", "soft": 95, "hard": 50, "unit": "%"}],
-     "fix": "credits.json (šablona) nebo CREDITS.md s cestami; licence ve složce balíku pokrývá celý balík."},
-    {"id": "I2", "name": "Kompatibilita licencí",
-     "why": "NC zakazuje komerci, ND úpravy, GPL vynucuje GPL celku, CC BY vyžaduje uvedení autora v aplikaci.",
-     "check": "heur", "tier": "--wG", "effort": 2,
-     "metrics": [{"k": "license_problems", "label": "konfliktů nebo chybějících licencí", "soft": 0, "hard": 2, "unit": "problémů"}],
-     "fix": "Nahradit NC/ND asset nebo zúžit šíření; CC BY autory ukázat v O aplikaci; projekt má LICENSE."},
-    {"id": "I3", "name": "Závislosti pod kontrolou",
-     "why": "Zamčené verze a žádné skripty z CDN bez kontroly integrity. Jinak se aplikace změní bez tvého commitu.",
-     "check": "auto", "tier": "-iwG", "effort": 1,
-     "metrics": [{"k": "dep_problems", "label": "chybí lockfile, CDN bez integrity, import z URL", "soft": 0, "hard": 3, "unit": "problémů"}],
-     "fix": "Závislosti z npm se zamčenými verzemi a sbalit buildem; jinak atribut integrity."},
-    {"id": "I4", "name": "Bezpečné vzory v kódu",
-     "why": "eval, new Function a document.write otevírají cizí kód; innerHTML s cizími daty je XSS. U vlastních dat jde o malé riziko, proto nízká váha.",
-     "check": "heur", "tier": "iwwG", "effort": 1,
-     "metrics": [{"k": "unsafe_score", "label": "vážené skóre (eval 1, innerHTML s interpolací 0,1)", "soft": 1, "hard": 10, "unit": "bodů"}],
-     "fix": "textContent, createElement, JSON.parse; postMessage vždy s kontrolou origin."},
-    {"id": "I5", "name": "Integrita distribuce",
-     "why": "Ochrana proti cizím úpravám se nedělá v klientovi (útočník smaže i kontrolu), ale u distribuce: kontrolní součty a oficiální adresa.",
-     "check": "heur", "tier": "--iw", "effort": 1,
-     "metrics": [{"k": "dist_integrity", "label": "SHA-256 výstupu publikované s vydáním (1 = ano)", "soft": 1, "hard": 0}],
-     "fix": "std stats --release zapíše dist/BUILD.json se SHA-256; v O aplikaci oficiální URL."},
-
-    {"id": "J1", "name": "Deník existuje a žije",
-     "why": "Experimentální deník je paměť přes sešny: rozhodnutí, pokusy, slepé uličky, ceny. Bez něj se opakují stejné chyby.",
-     "check": "auto", "tier": "iwww", "effort": 1,
-     "metrics": [{"k": "journal", "label": "0 nic, 1 jen starý DECISIONS.md, 2 platný .std/journal.jsonl", "soft": 2, "hard": 0, "unit": "z 2"}],
-     "fix": "std log ... (viz references/denik.md); starý DECISIONS.md může zůstat vedle."},
-    {"id": "J2", "name": "Neúspěch je podmíněný, ne definitivní",
-     "why": "Slepá ulička platí pro prostředí, kde se zkoušela (prohlížeč, verze knihovny, GPU). Bez podmínky si zabouchneš dveře navždy (tvůj příklad s Firefoxem).",
-     "check": "auto", "tier": "iwww", "effort": 1,
-     "metrics": [{"k": "fails_conditioned_pct", "label": "podíl neúspěchů s env a revisit", "soft": 100, "hard": 50, "unit": "%"}],
-     "fix": "std log exp ... --res fail --revisit 'firefox|three>=0.190|2027-06'; env se doplní sám."},
-    {"id": "J3", "name": "Rozhodnutí mají záznam",
-     "why": "Proč je to takhle a jaké byly alternativy (lehká forma ADR). Za půl roku to nikdo neví, ani AI.",
-     "check": "auto", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "decisions", "label": "zaznamenaných rozhodnutí (dokument DECISIONS se počítá jako 3)", "soft": 3, "hard": 0, "unit": "rozhodnutí"}],
-     "fix": "std log dec 'co' --why 'proč' --alt 'co jiného'."},
-    {"id": "J4", "name": "Výtahy jsou čerstvé",
-     "why": "Deník se nečte celý; čte se výtah. Výtah zastará, když za ním leží moc nezpracovaných záznamů.",
-     "check": "auto", "tier": "-iww", "effort": 1,
-     "metrics": [{"k": "unsummarized", "label": "záznamů za posledním výtahem", "soft": 50, "hard": 150, "unit": "záznamů"}],
-     "fix": "std digest (strojově, milisekundy); lekce v .std/lessons.md kurátorsky při konci sešny."},
-    {"id": "J5", "name": "Výjimky mají důvod a expiraci",
-     "why": "Výjimka bez data se stane trvalým tichým porušením. Každá výjimka vyprší a znovu se posoudí.",
-     "check": "auto", "tier": "iwGG", "effort": 1,
-     "metrics": [{"k": "bad_waivers", "label": "výjimek bez důvodu, bez data nebo prošlých", "soft": 0, "hard": 1, "unit": "výjimek"}],
-     "fix": "std waive <ID> --reason '...' --until 2027-03-01."}
+    {
+      "id": "A1",
+      "name": "Zdroj, odvozená data a výstup odděleně",
+      "why": "Ručně psané, generované a sestavené soubory se nesmí míchat: jinak se edituje výstup místo zdroje a změny se ztrácí při dalším buildu.",
+      "check": "auto",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "dist_tracked",
+          "label": "verzované soubory ve výstupních složkách bez deklarace",
+          "soft": 0,
+          "hard": 1,
+          "unit": "souborů"
+        },
+        {
+          "k": "no_src",
+          "label": "chybí oddělená složka zdroje (1 = chybí)",
+          "soft": 0,
+          "hard": 1
+        }
+      ],
+      "fix": "dist/ do .gitignore a nasazovat přes release nebo větev Pages; když výstup verzovaný být musí, uveď to v project.json std.dist_committed i s důvodem."
+    },
+    {
+      "id": "A2",
+      "name": "Žádné verzování kopírováním",
+      "why": "Složky typu hra_v2_final, soubory _old a datované kopie dělají z repa archiv. Verze drží git; kopie mate AI i člověka, který soubor je živý.",
+      "check": "heur",
+      "tier": "iwwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "copies",
+          "label": "kopie, zálohy a datované duplikáty mimo docs/ a duplicitní zdrojové soubory",
+          "soft": 0,
+          "hard": 6,
+          "unit": "kusů"
+        }
+      ],
+      "fix": "Smaž kopie (historie je v gitu); datované zprávy přesuň do docs/; živá verze má jedno jméno bez data."
+    },
+    {
+      "id": "A3",
+      "name": "Rozpočet velikosti repa",
+      "why": "Velké binárky v historii gitu nejde odstranit bez přepisu historie. GitHub varuje od 50 MiB na soubor a nad 100 MiB soubor odmítne; pro výkon doporučuje držet repo malé.",
+      "check": "auto",
+      "tier": "iwGG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "max_file_mb",
+          "label": "největší verzovaný soubor",
+          "soft": 10,
+          "hard": 50,
+          "unit": "MB"
+        },
+        {
+          "k": "tree_mb",
+          "label": "součet verzovaných souborů",
+          "soft": 250,
+          "hard": 1000,
+          "unit": "MB"
+        }
+      ],
+      "fix": "Originály (.blend, wav, 8k textury) mimo git nebo do Git LFS; do repa jen optimalizované odvozeniny a skript, který je vyrobí."
+    },
+    {
+      "id": "A4",
+      "name": "Tvar stromu: hloubka, šířka, kořen",
+      "why": "Hluboké a přeplněné složky zdržují navigaci člověka i AI. Kořen s desítkami souborů skrývá, co je důležité.",
+      "check": "auto",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "depth",
+          "label": "největší hloubka složek",
+          "soft": 5,
+          "hard": 8,
+          "unit": "úrovní"
+        },
+        {
+          "k": "dir_width",
+          "label": "nejvíc souborů v jedné složce (mimo assety)",
+          "soft": 50,
+          "hard": 200,
+          "unit": "souborů"
+        },
+        {
+          "k": "asset_dir_width",
+          "label": "nejvíc souborů v jedné složce assetů",
+          "soft": 300,
+          "hard": 1000,
+          "unit": "souborů"
+        },
+        {
+          "k": "root_entries",
+          "label": "položek v kořeni repa",
+          "soft": 15,
+          "hard": 30,
+          "unit": "položek"
+        },
+        {
+          "k": "files",
+          "label": "verzovaných souborů celkem (bez výstupu)",
+          "soft": 3000,
+          "hard": 15000,
+          "unit": "souborů"
+        }
+      ],
+      "fix": "Zprávy a analýzy z kořene do docs/; složky nad mez rozdělit podle významu (ne podle abecedy); max 2–3 úrovně pod src/."
+    },
+    {
+      "id": "A5",
+      "name": "Hygiena repa",
+      "why": "Smetí v gitu (node_modules, .DS_Store, logy, absolutní cesty k cizímu disku, chybějící lockfile) dělá build neopakovatelný a repo nečitelné.",
+      "check": "auto",
+      "tier": "iwGG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "junk",
+          "label": "problémy hygieny",
+          "soft": 0,
+          "hard": 4,
+          "unit": "problémů"
+        }
+      ],
+      "fix": "std init doplní .gitignore; smetí git rm --cached; absolutní cesty nahradit relativními nebo konfigurací; npm install vytvoří lockfile."
+    },
+    {
+      "id": "B1",
+      "name": "Délka souboru",
+      "why": "Hlavní spotřebitel struktury je AI s omezeným kontextem. Soubor nad ~1500 řádků se nedá přečíst celý a úpravy v něm jsou nepřesné.",
+      "check": "auto",
+      "tier": "iwww",
+      "effort": 3,
+      "metrics": [
+        {
+          "k": "max_lines",
+          "label": "nejdelší ručně psaný soubor",
+          "soft": 600,
+          "hard": 1500,
+          "unit": "řádků"
+        },
+        {
+          "k": "files_over_soft",
+          "label": "souborů nad 600 řádků",
+          "soft": 0,
+          "hard": 8,
+          "unit": "souborů"
+        }
+      ],
+      "fix": "Rozdělit podle odpovědnosti (data, logika, vykreslení, UI); nejdřív vytáhnout čistá data a tabulky, pak samostatné subsystémy."
+    },
+    {
+      "id": "B2",
+      "name": "Délka funkce",
+      "why": "Funkce nad pár obrazovek míchá víc odpovědností a nejde otestovat po částech.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "max_fn_lines",
+          "label": "nejdelší funkce",
+          "soft": 80,
+          "hard": 250,
+          "unit": "řádků"
+        },
+        {
+          "k": "fns_over_soft",
+          "label": "funkcí nad 80 řádků",
+          "soft": 3,
+          "hard": 30,
+          "unit": "funkcí"
+        },
+        {
+          "k": "complex_per_kloc",
+          "label": "funkcí se složitostí nad 20 na 1 000 řádků (jen s --eslint)",
+          "soft": 1,
+          "hard": 4,
+          "unit": "na 1 000 ř."
+        }
+      ],
+      "fix": "Vytáhnout pojmenované kroky; konfigurační objekty a tabulky mimo tělo funkce."
+    },
+    {
+      "id": "B3",
+      "name": "Mapa projektu pro člověka i AI",
+      "why": "Nová sešna má během minuty vědět, kde co je. Bez mapy se pokaždé znovu prohledává celé repo a pálí tokeny.",
+      "check": "auto",
+      "tier": "-iwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "map_coverage",
+          "label": "podíl zdrojových souborů zmíněných v mapě (CLAUDE.md, AGENTS.md, docs/MAP.md, architektura)",
+          "soft": 80,
+          "hard": 30,
+          "unit": "%"
+        }
+      ],
+      "fix": "std map vygeneruje docs/MAP.md (soubor, řádky, první komentář jako účel); doplň účel tam, kde chybí."
+    },
+    {
+      "id": "B4",
+      "name": "Žádné cyklické závislosti modulů",
+      "why": "Cyklus A→B→A znamená, že moduly nejdou pochopit, testovat ani nahradit odděleně; při načítání vede k undefined.",
+      "check": "auto",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "cycle_modules",
+          "label": "modulů zapletených v cyklech importu",
+          "soft": 0,
+          "hard": 6,
+          "unit": "modulů"
+        }
+      ],
+      "fix": "Společnou část vytáhnout do třetího modulu, nebo jeden směr nahradit událostí či registrací."
+    },
+    {
+      "id": "B5",
+      "name": "Žádný zakomentovaný kód",
+      "why": "Zakomentované bloky jsou šum, který AI čte jako živý kód. Historie je v gitu.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "commented_blocks",
+          "label": "bloků zakomentovaného kódu (6+ řádků)",
+          "soft": 0,
+          "hard": 10,
+          "unit": "bloků"
+        },
+        {
+          "k": "unused_symbols",
+          "label": "nepoužitých proměnných a importů (jen s --eslint)",
+          "soft": 5,
+          "hard": 50,
+          "unit": "symbolů"
+        }
+      ],
+      "fix": "Smazat; pokud jde o pokus, zapsat do deníku s odkazem na commit."
+    },
+    {
+      "id": "C1",
+      "name": "Nastavení má jedno schéma",
+      "why": "Každá nastavitelná hodnota má mít jedno místo: klíč, typ, výchozí hodnotu, rozsah, jednotku a kdo ji smí měnit. Rozházené localStorage klíče se rozjedou.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "storage_files",
+          "label": "souborů sahajících přímo na úložiště",
+          "soft": 1,
+          "hard": 4,
+          "unit": "souborů"
+        },
+        {
+          "k": "no_schema",
+          "label": "chybí schéma nastavení (1 = chybí)",
+          "soft": 0,
+          "hard": 1
+        }
+      ],
+      "fix": "Jeden modul settings se schématem (šablona std-core.js createSettings); ostatní čtou přes něj."
+    },
+    {
+      "id": "C2",
+      "name": "Magická čísla pod kontrolou",
+      "why": "Stejné číslo opsané do několika souborů se při změně opraví jen někde. Vlastní PI je zbytečná chyba.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "shared_literals",
+          "label": "netriviálních čísel opakovaných ve 3+ souborech",
+          "soft": 5,
+          "hard": 25,
+          "unit": "hodnot"
+        },
+        {
+          "k": "pi_literals",
+          "label": "ručně psaných konstant π a převodů stupňů",
+          "soft": 0,
+          "hard": 3,
+          "unit": "výskytů"
+        }
+      ],
+      "fix": "Pojmenovaná konstanta v nejužším modulu, který pokrývá všechna použití; uživatelské hodnoty do schématu; Math.PI a THREE.MathUtils."
+    },
+    {
+      "id": "C3",
+      "name": "Odolné načtení uložených dat",
+      "why": "Úložiště v artefaktu nebo v soukromém okně hází výjimky; stará uložená data po změně verze shodí start.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "unguarded_storage",
+          "label": "přístupů k úložišti mimo try",
+          "soft": 0,
+          "hard": 5,
+          "unit": "míst"
+        }
+      ],
+      "fix": "Přístup jen přes settings modul s try/catch, verzí schématu, migrací a ořezem neplatných hodnot."
+    },
+    {
+      "id": "C4",
+      "name": "Jeden jmenný prostor",
+      "why": "Globální proměnné kolidují mezi moduly, sešnami i knihovnami (tvůj bod 5: kolize funkcí).",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "globals",
+          "label": "různých jmen zapsaných na window/globalThis",
+          "soft": 2,
+          "hard": 10,
+          "unit": "jmen"
+        }
+      ],
+      "fix": "Vše pro testy a konzoli pod jeden objekt, např. window.__app."
+    },
+    {
+      "id": "C5",
+      "name": "Žádná tajemství v repu",
+      "why": "Klíč nebo token v gitu je kompromitovaný navždy, i po smazání (historie, forky, cache).",
+      "check": "auto",
+      "tier": "GGGG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "secrets",
+          "label": "nalezených tajemství",
+          "soft": 0,
+          "hard": 1,
+          "unit": "kusů"
+        }
+      ],
+      "fix": "Klíč okamžitě zneplatnit u poskytovatele; pak odstranit ze souborů. Nikdy nespoléhat jen na smazání."
+    },
+    {
+      "id": "D1",
+      "name": "Co se vytvoří, má úklid",
+      "why": "GPU paměť (geometrie, materiály, textury) garbage collector neuvolní; posluchače, intervaly a workery běží dál. To je reálný obsah tvého bodu 4.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "unreleased_kinds",
+          "label": "druhů prostředků, které se tvoří a nikde neuvolňují",
+          "soft": 0,
+          "hard": 3,
+          "unit": "druhů"
+        }
+      ],
+      "fix": "Disposer (std-core createDisposer): vše vlastní přes own()/on()/interval(), konec volá disposeAll()."
+    },
+    {
+      "id": "D2",
+      "name": "Test cyklu start → konec × N",
+      "why": "Jediný spolehlivý důkaz, že aplikace po sobě uklízí: po N cyklech se počty prostředků vrátí na výchozí stav.",
+      "check": "semi",
+      "tier": "--wG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "cycle_growth_pct",
+          "label": "nárůst prostředků po 5 cyklech (z atestace)",
+          "soft": 0,
+          "hard": 10,
+          "unit": "%"
+        }
+      ],
+      "fix": "shell.cycleTest(5) v dev režimu nebo test v Playwrightu; výsledek zapsat std attest D2."
+    },
+    {
+      "id": "D3",
+      "name": "Platné ukončení",
+      "why": "Webová stránka se sama zavřít nemůže (window.close jen pro okna otevřená skriptem). Konec = zastavit smyčku, uvolnit prostředky, ukázat obrazovku konce.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "has_quit",
+          "label": "existuje řízený konec s úklidem (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "Tlačítko Konec v panelu volá stop(), disposeAll(), renderer.dispose() a ukáže obrazovku Spustit znovu."
+    },
+    {
+      "id": "D4",
+      "name": "Ztráta WebGL kontextu",
+      "why": "Na slabé grafice (HD 520) prohlížeč kontext občas odebere; bez obsluhy zůstane černá obrazovka bez vysvětlení.",
+      "check": "heur",
+      "tier": "--iw",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "ctx_lost_missing",
+          "label": "WebGL bez obsluhy webglcontextlost (1 = chybí)",
+          "soft": 0,
+          "hard": 1
+        }
+      ],
+      "fix": "Posluchač webglcontextlost: preventDefault, pauza, hláška; restored: znovu nahrát prostředky."
+    },
+    {
+      "id": "D5",
+      "name": "Pauza na pozadí a ořez dt",
+      "why": "Po návratu do karty obří dt prostřelí fyziku zdí; zvuk hraje i ve skryté kartě. Smyčku requestAnimationFrame prohlížeč ve skryté kartě zastaví sám.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "loop_hygiene_missing",
+          "label": "chybí ořez dt; zvuk bez ztlumení ve skryté kartě",
+          "soft": 0,
+          "hard": 2,
+          "unit": "z 2"
+        }
+      ],
+      "fix": "Ořez dt = min(dt, 0,1 s) nebo strop kroků; při zvuku posluchač visibilitychange → ctx.suspend(). Šablona: std-core makeLoop."
+    },
+    {
+      "id": "E1",
+      "name": "Standardní ovládací panel",
+      "why": "Každá aplikace má stejné základní ovládání: nastavení, zvuk (hudba a efekty zvlášť), o aplikaci, celá obrazovka, konec. Uživatel ho nehledá.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "panel_features",
+          "label": "přítomných prvků panelu (přepočteno na 5)",
+          "soft": 5,
+          "hard": 1,
+          "unit": "z 5"
+        }
+      ],
+      "fix": "Šablona std-shell.js (mountShell) nebo vlastní ekvivalent se stejnými pěti prvky."
+    },
+    {
+      "id": "E2",
+      "name": "Klávesy v jednom registru, bez kolizí",
+      "why": "Zkratky rozházené po souborech kolidují (tvůj bod 5). Některé klávesy si bere prohlížeč (Esc ukončí zámek myši, F11, Ctrl+W).",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "key_scatter_files",
+          "label": "souborů mimo registr, které čtou klávesy",
+          "soft": 1,
+          "hard": 6,
+          "unit": "souborů"
+        },
+        {
+          "k": "reserved_keys",
+          "label": "použití kláves rezervovaných prohlížečem",
+          "soft": 0,
+          "hard": 3,
+          "unit": "míst"
+        }
+      ],
+      "fix": "std-core createKeymap: jedna tabulka akce → klávesy, kontrola kolizí při startu, ztráta zámku myši = otevřít pauzu."
+    },
+    {
+      "id": "E3",
+      "name": "Vývojářský režim",
+      "why": "Měřiče, ladicí vrstvy a testovací háčky mají být po ruce, ale skryté. Je to pohodlí, ne zabezpečení: klientský kód si může zapnout každý. V artefaktu claude.ai projde jen #hash, proto ?dev=1 i #dev.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "has_dev_mode",
+          "label": "dev režim přes ?dev=1 nebo konzoli (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "mountShell zapíná dev režim přes ?dev=1, #dev nebo __std.dev(true); žádná hesla v klientu."
+    },
+    {
+      "id": "E4",
+      "name": "Nastavení se ukládá a jde vrátit",
+      "why": "Uživatel nastaví jednou; když se zamotá, jedno tlačítko vrátí výchozí stav.",
+      "check": "heur",
+      "tier": "--ww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "persist_reset",
+          "label": "ukládání + obnovení výchozích",
+          "soft": 2,
+          "hard": 0,
+          "unit": "z 2"
+        }
+      ],
+      "fix": "createSettings ukládá automaticky; panel má Obnovit výchozí."
+    },
+    {
+      "id": "E5",
+      "name": "Minimum přístupnosti",
+      "why": "Menu ovladatelné klávesnicí, viditelný fokus, čitelné písmo. Levné a pomáhá i tobě na malém displeji.",
+      "check": "heur",
+      "tier": "--iw",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "a11y_issues",
+          "label": "zrušený obrys fokusu, písmo pod 11 px, kladný tabindex",
+          "soft": 0,
+          "hard": 6,
+          "unit": "nálezů"
+        }
+      ],
+      "fix": "Místo outline:none použít :focus-visible; písmo UI aspoň 13 px."
+    },
+    {
+      "id": "F1",
+      "name": "Profily kvality a referenční stroj",
+      "why": "Od T460 (HD 520, 8 GB) po herní PC: stejná data, různé profily. Slabý stroj je měřítko, silný dostane víc detailu.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "profiles",
+          "label": "profily deklarované + automatická detekce",
+          "soft": 2,
+          "hard": 0,
+          "unit": "z 2"
+        }
+      ],
+      "fix": "project.json profiles (low/mid/high, referenční stroj) a detectProfile() s ruční volbou v nastavení."
+    },
+    {
+      "id": "F2",
+      "name": "Rozpočet snímku změřený na slabém stroji",
+      "why": "Výkon se neodhaduje, měří se: p95 času snímku na referenčním slabém stroji. Swiftshader v sandboxu výkon neukazuje.",
+      "check": "semi",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "frame_p95_ms_low",
+          "label": "p95 času snímku na profilu low (z atestace)",
+          "soft": 33,
+          "hard": 50,
+          "unit": "ms"
+        }
+      ],
+      "fix": "Režim ?bench, změřit na T460, zapsat std attest F2 <ms>."
+    },
+    {
+      "id": "F3",
+      "name": "Rozpočet scény",
+      "why": "Volání kreslení a trojúhelníky jsou předpověď výkonu, kterou jde změřit i v sandboxu (renderer.info).",
+      "check": "semi",
+      "tier": "--ww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "draw_calls_low",
+          "label": "volání kreslení na profilu low (z atestace)",
+          "soft": 300,
+          "hard": 800,
+          "unit": "volání"
+        },
+        {
+          "k": "tris_low_k",
+          "label": "trojúhelníků na profilu low (z atestace)",
+          "soft": 500,
+          "hard": 1500,
+          "unit": "tisíc"
+        }
+      ],
+      "fix": "Rozpočty do project.json budgets; měřit renderer.info.render v testu; instancing, LOD, slučování."
+    },
+    {
+      "id": "F4",
+      "name": "Rozpočet výstupu (tlustý klient)",
+      "why": "Co se stahuje a co leží na disku: vstupní HTML, celý výstup, počet souborů. Tvůj bod 1 pro verzi aplikace.",
+      "check": "auto",
+      "tier": "iiwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "entry_mb",
+          "label": "vstupní HTML/JS",
+          "soft": 10,
+          "hard": 30,
+          "unit": "MB"
+        },
+        {
+          "k": "dist_mb",
+          "label": "celý výstup",
+          "soft": 100,
+          "hard": 500,
+          "unit": "MB"
+        },
+        {
+          "k": "dist_files",
+          "label": "souborů ve výstupu",
+          "soft": 500,
+          "hard": 3000,
+          "unit": "souborů"
+        }
+      ],
+      "fix": "Komprese (WebP/KTX2, meshopt, Opus), líné načítání, atlasy místo tisíců malých souborů."
+    },
+    {
+      "id": "F5",
+      "name": "Adaptivní kvalita a otevřené meze",
+      "why": "Dveře ke škálování: rozlišení a hustota se přizpůsobí výkonu; počty entit jsou konfigurace, ne čísla zadrátovaná v kódu.",
+      "check": "heur",
+      "tier": "--iw",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "adaptive",
+          "label": "dynamické rozlišení nebo automatická kvalita (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "Měřit klouzavý průměr snímku; nad rozpočtem snížit pixelRatio po krocích, pod rozpočtem zvýšit."
+    },
+    {
+      "id": "G1",
+      "name": "Dýmový test jedním příkazem",
+      "why": "Jeden příkaz ověří, že aplikace naběhne, vykreslí snímek a konzole je bez chyb. Bez toho je každá změna sázka.",
+      "check": "auto",
+      "tier": "iwGG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "smoke",
+          "label": "existuje testovací příkaz nebo složka testů (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "npm test → Playwright: otevřít, počkat na první snímek, 0 chyb v konzoli (viz skill headless-webgl-testing)."
+    },
+    {
+      "id": "G2",
+      "name": "Opakovatelný build",
+      "why": "Výstup musí jít vyrobit jedním zdokumentovaným příkazem ze zdroje. Jinak je dist/ jediný originál a A1 padá.",
+      "check": "auto",
+      "tier": "-wGG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "build_cmd",
+          "label": "build skript + zmínka v README",
+          "soft": 2,
+          "hard": 0,
+          "unit": "z 2"
+        }
+      ],
+      "fix": "npm run build (esbuild) a řádek v README; build bez ručních kroků."
+    },
+    {
+      "id": "G3",
+      "name": "Opravená chyba má test",
+      "why": "Chyba, která se jednou vrátila, se vrátí znovu. Test nebo záznam s reprodukcí ji drží.",
+      "check": "semi",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "bugs_with_test_pct",
+          "label": "podíl záznamů 'bug' v deníku s odkazem na test",
+          "soft": 80,
+          "hard": 20,
+          "unit": "%"
+        }
+      ],
+      "fix": "std log bug ... --ref test/xyz.mjs."
+    },
+    {
+      "id": "G4",
+      "name": "Kontrola při startu",
+      "why": "Aplikace si při startu ověří WebGL, nutná data a platnost nastavení a při problému řekne člověku proč (tvůj bod 6: autovalidace).",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "boot_check",
+          "label": "kontrola schopností s hláškou (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "Před vytvořením rendereru test WebGL2; chyba → čitelná hláška místo černé obrazovky."
+    },
+    {
+      "id": "G5",
+      "name": "Žádný ladicí šum v konzoli",
+      "why": "Stovky console.log zakryjí skutečné chyby a zpomalují smyčku.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "console_calls",
+          "label": "console.log/debug v běhovém kódu",
+          "soft": 10,
+          "hard": 60,
+          "unit": "volání"
+        }
+      ],
+      "fix": "Jeden logger s úrovní; ladicí výpisy jen v dev režimu."
+    },
+    {
+      "id": "H1",
+      "name": "Manifest projektu",
+      "why": "Jméno, verze, etapa, autor, licence, repo a použitá AI na jednom místě; z něj se generuje O aplikaci.",
+      "check": "auto",
+      "tier": "iwGG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "manifest_fields",
+          "label": "vyplněných polí (name, version, stage, author, license, repo, ai)",
+          "soft": 7,
+          "hard": 3,
+          "unit": "z 7"
+        }
+      ],
+      "fix": "std init vytvoří project.json; co už je v package.json, se nekopíruje."
+    },
+    {
+      "id": "H2",
+      "name": "O aplikaci se generuje při buildu",
+      "why": "Verze, commit, datum buildu a statistiky se vkládají automaticky. Ručně psané údaje lžou od druhé verze.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "build_info",
+          "label": "build vkládá verzi/commit/datum (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "esbuild define: __BUILD__ z std stats --json; panel O aplikaci je čte."
+    },
+    {
+      "id": "H3",
+      "name": "Verze a changelog",
+      "why": "SemVer říká, co se rozbije; CHANGELOG říká, co se změnilo. (Tagy může proxy odmítnout, proto stačí soubor.)",
+      "check": "auto",
+      "tier": "-iwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "version_changelog",
+          "label": "platná SemVer + CHANGELOG.md",
+          "soft": 2,
+          "hard": 0,
+          "unit": "z 2"
+        }
+      ],
+      "fix": "Verze v package.json nebo project.json; CHANGELOG.md podle Keep a Changelog, nebo vlastní záznam verzí uvedený v project.json → std.changelog."
+    },
+    {
+      "id": "H4",
+      "name": "Statistika vzniku",
+      "why": "Sešny, iterace, commity, testy, čas od prvního do posledního commitu. Co nejde zjistit (tokeny), se píše jako neznámé, nikdy odhadem.",
+      "check": "auto",
+      "tier": "-iiw",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "stats_fresh",
+          "label": ".std/stats.json existuje (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "std stats (z gitu a deníku); build ho vloží do O aplikaci."
+    },
+    {
+      "id": "H5",
+      "name": "README a pravidla pro AI",
+      "why": "README pro lidi (co to je, jak spustit, build, test), CLAUDE.md nebo AGENTS.md pro AI (pravidla, kde co je).",
+      "check": "auto",
+      "tier": "iwGG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "docs_items",
+          "label": "README, spuštění, build/test, struktura, soubor pro AI",
+          "soft": 5,
+          "hard": 2,
+          "unit": "z 5"
+        }
+      ],
+      "fix": "Šablona README a CLAUDE.md z templates/."
+    },
+    {
+      "id": "I1",
+      "name": "Manifest assetů a licencí",
+      "why": "U každého modelu, textury, zvuku, písma a knihovny: odkud, kdo, jaká licence, co jsi změnil. Dodatečně se to dohledává draze nebo vůbec.",
+      "check": "heur",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "asset_credit_pct",
+          "label": "podíl assetů pokrytých credits/LICENSE",
+          "soft": 95,
+          "hard": 50,
+          "unit": "%"
+        }
+      ],
+      "fix": "credits.json (šablona) nebo CREDITS.md s cestami; licence ve složce balíku pokrývá celý balík."
+    },
+    {
+      "id": "I2",
+      "name": "Kompatibilita licencí",
+      "why": "NC zakazuje komerci, ND úpravy, GPL vynucuje GPL celku, CC BY vyžaduje uvedení autora v aplikaci.",
+      "check": "heur",
+      "tier": "--wG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "license_problems",
+          "label": "konfliktů nebo chybějících licencí",
+          "soft": 0,
+          "hard": 2,
+          "unit": "problémů"
+        }
+      ],
+      "fix": "Nahradit NC/ND asset nebo zúžit šíření; CC BY autory ukázat v O aplikaci; projekt má LICENSE."
+    },
+    {
+      "id": "I3",
+      "name": "Závislosti pod kontrolou",
+      "why": "Zamčené verze a žádné skripty z CDN bez kontroly integrity. Jinak se aplikace změní bez tvého commitu.",
+      "check": "auto",
+      "tier": "-iwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "dep_problems",
+          "label": "chybí lockfile, CDN bez integrity, import z URL",
+          "soft": 0,
+          "hard": 3,
+          "unit": "problémů"
+        }
+      ],
+      "fix": "Závislosti z npm se zamčenými verzemi a sbalit buildem; jinak atribut integrity."
+    },
+    {
+      "id": "I4",
+      "name": "Bezpečné vzory v kódu",
+      "why": "eval, new Function a document.write otevírají cizí kód; innerHTML s cizími daty je XSS. U vlastních dat jde o malé riziko, proto nízká váha.",
+      "check": "heur",
+      "tier": "iwwG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "unsafe_score",
+          "label": "vážené skóre (eval 1, innerHTML s interpolací 0,1)",
+          "soft": 1,
+          "hard": 10,
+          "unit": "bodů"
+        }
+      ],
+      "fix": "textContent, createElement, JSON.parse; postMessage vždy s kontrolou origin."
+    },
+    {
+      "id": "I5",
+      "name": "Integrita distribuce",
+      "why": "Ochrana proti cizím úpravám se nedělá v klientovi (útočník smaže i kontrolu), ale u distribuce: kontrolní součty a oficiální adresa.",
+      "check": "heur",
+      "tier": "--iw",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "dist_integrity",
+          "label": "SHA-256 výstupu publikované s vydáním (1 = ano)",
+          "soft": 1,
+          "hard": 0
+        }
+      ],
+      "fix": "std stats --release zapíše dist/BUILD.json se SHA-256; v O aplikaci oficiální URL."
+    },
+    {
+      "id": "J1",
+      "name": "Deník existuje a žije",
+      "why": "Experimentální deník je paměť přes sešny: rozhodnutí, pokusy, slepé uličky, ceny. Bez něj se opakují stejné chyby.",
+      "check": "auto",
+      "tier": "iwww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "journal",
+          "label": "0 nic, 1 jen starý DECISIONS.md, 2 platný .std/journal.jsonl",
+          "soft": 2,
+          "hard": 0,
+          "unit": "z 2"
+        }
+      ],
+      "fix": "std log ... (viz references/denik.md); starý DECISIONS.md může zůstat vedle."
+    },
+    {
+      "id": "J2",
+      "name": "Neúspěch je podmíněný, ne definitivní",
+      "why": "Slepá ulička platí pro prostředí, kde se zkoušela (prohlížeč, verze knihovny, GPU). Bez podmínky si zabouchneš dveře navždy (tvůj příklad s Firefoxem).",
+      "check": "auto",
+      "tier": "iwww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "fails_conditioned_pct",
+          "label": "podíl neúspěchů s env a revisit",
+          "soft": 100,
+          "hard": 50,
+          "unit": "%"
+        }
+      ],
+      "fix": "std log exp ... --res fail --revisit 'firefox|three>=0.190|2027-06'; env se doplní sám."
+    },
+    {
+      "id": "J3",
+      "name": "Rozhodnutí mají záznam",
+      "why": "Proč je to takhle a jaké byly alternativy (lehká forma ADR). Za půl roku to nikdo neví, ani AI.",
+      "check": "auto",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "decisions",
+          "label": "zaznamenaných rozhodnutí (dokument DECISIONS se počítá jako 3)",
+          "soft": 3,
+          "hard": 0,
+          "unit": "rozhodnutí"
+        }
+      ],
+      "fix": "std log dec 'co' --why 'proč' --alt 'co jiného'."
+    },
+    {
+      "id": "J4",
+      "name": "Výtahy jsou čerstvé",
+      "why": "Deník se nečte celý; čte se výtah. Výtah zastará, když za ním leží moc nezpracovaných záznamů.",
+      "check": "auto",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "unsummarized",
+          "label": "záznamů za posledním výtahem",
+          "soft": 50,
+          "hard": 150,
+          "unit": "záznamů"
+        }
+      ],
+      "fix": "std digest (strojově, milisekundy); lekce v .std/lessons.md kurátorsky při konci sešny."
+    },
+    {
+      "id": "J5",
+      "name": "Výjimky mají důvod a expiraci",
+      "why": "Výjimka bez data se stane trvalým tichým porušením. Každá výjimka vyprší a znovu se posoudí.",
+      "check": "auto",
+      "tier": "iwGG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "bad_waivers",
+          "label": "výjimek bez důvodu, bez data nebo prošlých",
+          "soft": 0,
+          "hard": 1,
+          "unit": "výjimek"
+        }
+      ],
+      "fix": "std waive <ID> --reason '...' --until 2027-03-01."
+    }
   ]
 }

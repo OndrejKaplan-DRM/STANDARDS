@@ -9,7 +9,7 @@ import shutil
 import journal
 from scan import Repo, git
 
-GITIGNORE = ['.std/out/', 'node_modules/', '.DS_Store', 'Thumbs.db', '*.log', '.env', '.env.*', '__pycache__/']
+GITIGNORE = ['node_modules/', '.DS_Store', 'Thumbs.db', '*.log', '.env', '.env.*', '__pycache__/']
 
 
 def _rj(path, default):
@@ -36,7 +36,7 @@ def _copy_if_missing(src, dst, done):
     done.append(f'vytvořen {os.path.relpath(dst)}')
 
 
-def init(root, stage, shell, docs, here):
+def init(root, stage, shell, docs, here, minimal=False):
     done = []
     tpl = os.path.join(here, '..', 'templates')
     pj_path = os.path.join(root, 'project.json')
@@ -56,7 +56,9 @@ def init(root, stage, shell, docs, here):
         if not pkg.get('version'):
             pj['version'] = '0.1.0'
         _wj(pj_path, pj)
-        done.append('vytvořen project.json (doplň author, license, ai.models, profiles)')
+        have = {**pkg, **pj}
+        miss = [k for k in ('author', 'license') if not have.get(k)] + ['ai.models', 'profiles']
+        done.append(f'vytvořen project.json (doplň: {", ".join(miss)}; co je v package.json, se nekopíruje)')
     else:
         done.append('project.json už existuje')
     for name, default in (('waivers.json', {}), ('attest.json', {})):
@@ -68,6 +70,18 @@ def init(root, stage, shell, docs, here):
     if not os.path.exists(jp):
         open(jp, 'a', encoding='utf-8').close()
         done.append('vytvořen .std/journal.jsonl')
+    sga = os.path.join(root, '.std', '.gitattributes')
+    if not os.path.exists(sga):
+        with open(sga, 'w', encoding='utf-8') as h:
+            h.write('# deník je jen přidávaný: souběžné větve se slučují spojením řádků, bez konfliktu\njournal.jsonl merge=union\n')
+        done.append('vytvořen .std/.gitattributes (journal.jsonl merge=union)')
+    sgi = os.path.join(root, '.std', '.gitignore')
+    if not os.path.exists(sgi):
+        with open(sgi, 'w', encoding='utf-8') as h:
+            h.write('out/\n')
+        done.append('vytvořen .std/.gitignore (výstupy auditu se neverzují)')
+    if minimal:
+        return '\n'.join(done + ['--minimal: kořenový .gitignore ani jiné soubory repa se nemění'])
     gi = os.path.join(root, '.gitignore')
     have = open(gi, encoding='utf-8').read().split('\n') if os.path.exists(gi) else []
     add = [x for x in GITIGNORE if x not in have]

@@ -88,6 +88,11 @@ const ok = (name, cond, info = '') => { results.push({ name, ok: !!cond, info })
   await page.waitForFunction(() => globalThis.__app && __app.frames > 2);
   await page.keyboard.press('F10');
   ok('dev režim přidá záložku Vývojář', (await page.locator('.std-tab').allTextContents()).includes('Vývojář'));
+  await page.goto(`${BASE}demo.html#dev`);
+  await page.waitForFunction(() => globalThis.__app && __app.frames > 2);
+  ok('dev režim i přes #dev (artefakt pouští jen hash)', await page.evaluate(() => __std.devMode === true));
+  await page.goto(`${BASE}demo.html?dev=1`);
+  await page.waitForFunction(() => globalThis.__app && __app.frames > 2);
   const cyc = await page.evaluate(() => __std.cycleTest(5));
   ok('test cyklu bez úniku: nárůst 0 %', cyc && cyc.growthPct === 0, JSON.stringify(cyc?.growth));
   await page.goto(`${BASE}demo.html?dev=1&leak=1`);

@@ -67,7 +67,8 @@ def E2(repo, ctx):
 
 def E3(repo, ctx):
     files = _rt(repo)
-    ok = repo.grep_files(r'[?&]dev\b|get\(\s*[\'"](dev|debug)[\'"]\s*\)|devMode|isDev|__std\.dev|' + SHELL, files)
+    ok = repo.grep_files(r'[?&#](dev|debug|diag)\b|\.(dev|debug|diag)\s*===?|(get|has|includes)\(\s*[\'"](dev|debug|diag)[\'"]\s*\)|'
+                         r'devMode|isDev|__std\.dev|' + SHELL, files)
     det = [f'dev režim v: {ok[0]}'] if ok else []
     if repo.grep_files(r'(?i)(dev|debug)\w*\s*(===?|==)\s*[\'"][^\'"]{6,}[\'"]\s*&&|password|heslo', files):
         det.append('pozor: dev režim za heslem v klientu není zabezpečení')
@@ -213,7 +214,11 @@ def G5(repo, ctx):
     if not files:
         return res({}, na='žádný běhový kód')
     per = sorted(((len(re.findall(r'console\.(?:log|debug)\s*\(', stripped(repo, f))), f) for f in files), reverse=True)
-    return res({'console_calls': sum(n for n, _ in per)}, [f'{f}: {n}' for n, f in per[:3] if n])
+    total = sum(n for n, _ in per)
+    es = ctx.get('eslint')
+    if es and es['ok']:
+        total = __import__('eslint_bridge').summary(es, set(files))['console']
+    return res({'console_calls': total}, [f'{f}: {n}' for n, f in per[:3] if n])
 
 
 # ---------------------------------------------------------------- H: identita
@@ -245,8 +250,9 @@ def H3(repo, ctx):
     if not v and repo.exists('VERSION'):
         v = repo.text('VERSION').strip()
     semver = bool(re.fullmatch(r'\d+\.\d+\.\d+(?:[-+][\w.]+)?', str(v)))
-    cl = any(f.upper() in ('CHANGELOG.MD', 'CHANGELOG', 'DOCS/CHANGELOG.MD') for f in repo.files)
-    return res({'version_changelog': int(semver) + int(cl)}, [f'verze: {v or "není"}', f'CHANGELOG: {"ano" if cl else "ne"}'])
+    mapped = ctx['std'].get('changelog')   # adopce: vlastní záznam verzí (např. docs/STATE.md v xEngine)
+    cl = bool(mapped and repo.exists(mapped)) or any(f.upper() in ('CHANGELOG.MD', 'CHANGELOG', 'DOCS/CHANGELOG.MD') for f in repo.files)
+    return res({'version_changelog': int(semver) + int(cl)}, [f'verze: {v or "není"}', f'CHANGELOG: {(mapped or "ano") if cl else "ne"}'])
 
 
 def H4(repo, ctx):
@@ -309,7 +315,11 @@ def I2(repo, ctx):
     if re.search(r'\bGPL|\bAGPL', text) and not re.search(r'(?i)GPL', str(ctx['project'].get('license', ''))):
         det.append('GPL v credits a projekt GPL není: ověř, zda jde o kód (problém) nebo data'); n += 1
     if not any(re.fullmatch(r'(?i)licen[cs]e(\.\w+)?', f) for f in repo.files):
-        det.append('projekt nemá soubor LICENSE'); n += 1
+        declared = ctx['project'].get('license') or (repo.read_json('package.json') or {}).get('license')
+        if declared:
+            det.append(f'licence {declared} je jen v manifestu: přidej soubor LICENSE s plným textem'); n += 0.5
+        else:
+            det.append('projekt nemá licenci'); n += 1
     if re.search(r'(?i)CC[\s-]?BY(?![\s-]?NC)', text) and not repo.grep_files(r'O aplikaci|About|credits|Autoři|' + SHELL, _rt(repo)):
         det.append('CC BY bez uvedení autorů v aplikaci'); n += 1
     return res({'license_problems': n}, det)
@@ -335,6 +345,9 @@ def I3(repo, ctx):
 def I4(repo, ctx):
     files = _rt(repo)
     hard = repo.count(r'\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(', files)
+    es = ctx.get('eslint')
+    if es and es['ok']:   # ESLint pozná i setTimeout('kód') a nemýlí se v komentářích
+        hard = __import__('eslint_bridge').summary(es, set(files))['evals'] + repo.count(r'document\.write\s*\(', files)
     inner = sum(len(re.findall(r'\.(?:innerHTML|outerHTML)\s*\+?=\s*`[^`]*\$\{|\.(?:innerHTML|outerHTML)\s*\+?=\s*[a-zA-Z_$]',
                                repo.text(f))) for f in files)
     msg = 0

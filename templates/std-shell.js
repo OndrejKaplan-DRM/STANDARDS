@@ -1,7 +1,7 @@
 // std-shell.js — standardní ovládací panel (sw-standardy 1.0): Nastavení, Zvuk, Ovládání, O aplikaci,
 // Vývojář (jen v dev režimu), Celá obrazovka, Konec s úklidem. Bez závislostí, bez innerHTML.
 // Použití: const shell = mountShell({ manifest, settings, keymap, disposer, onQuit, onRestart, onPause, stats });
-import { createDisposer, RESERVED } from './std-core.js';
+import { createDisposer, RESERVED, urlFlags } from './std-core.js';
 
 const CSS = `
 .std-btn{font:14px/1.2 system-ui,sans-serif;border:1px solid #fff4;background:#1c1c1fdd;color:#f2f2f2;border-radius:8px;padding:7px 12px;cursor:pointer}
@@ -44,7 +44,7 @@ export function mountShell(opts = {}) {
   } = opts;
   const own = createDisposer();
   const appDisposer = () => opts.disposer; // čte se líně: po restartu má aplikace nový disposer
-  const url = new URLSearchParams(location.search);
+  const url = urlFlags(); // ?dev=1 i #dev (artefakt pustí jen hash)
   let devMode = url.has('dev') || (() => { try { return localStorage.getItem('std.dev') === '1'; } catch { return false; } })();
   let ov = null;
   let tab = 'settings';

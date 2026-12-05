@@ -1,14 +1,14 @@
 {
   "name": "STANDARDS",
   "version": "1.0.0",
-  "build_date": "2026-12-05T20:10",
-  "commit": "653b2ae",
-  "commits": 1,
+  "build_date": "2026-12-05T20:43",
+  "commit": "802c832",
+  "commits": 2,
   "first_commit": "2026-12-05T20:09:50+01:00",
-  "last_commit": "2026-12-05T20:09:50+01:00",
+  "last_commit": "2026-12-05T20:10:03+01:00",
   "history_complete": true,
-  "sessions": 1,
-  "journal_entries": 20,
+  "sessions": 2,
+  "journal_entries": 28,
   "minutes_logged": 12,
   "tests": 2,
   "ai": {
@@ -22,6 +22,6 @@
   },
   "author": "Ondřej Kaplan",
   "repo": "https://github.com/OndrejKaplan-DRM/STANDARDS",
-  "license": null,
+  "license": "MIT",
   "note": "Údaje, které nejde zjistit (tokeny, přesný čas modelu), jsou \"neznámé\"; nic se neodhaduje."
 }

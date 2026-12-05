@@ -8,7 +8,7 @@ import hashlib
 import os
 import re
 
-from scan import JS_EXT, function_lengths, js_strip
+from scan import FN_START, JS_EXT, function_lengths, js_strip
 
 
 def res(values, detail=None, na=None, cap=None):
@@ -86,7 +86,7 @@ def A3(repo, ctx):
 
 
 def A4(repo, ctx):
-    files = [f for f in repo.tracked() if not repo.in_dist(f) and not repo.is_vendor(f)]
+    files = [f for f in repo.files if not repo.in_dist(f) and not repo.is_vendor(f)]   # i nové, ještě nepřidané soubory
     if not files:
         return res({}, na='žádné soubory')
     depth = max(len(repo.parts(f)) - 1 for f in files)
@@ -97,7 +97,8 @@ def A4(repo, ctx):
         (asset_w if asset_share[d] >= 0.6 * n else code_w).append((n, d or '.'))
     code_w.sort(reverse=True)
     asset_w.sort(reverse=True)
-    root = [x for x in os.listdir(repo.root) if x not in ('.git',)]
+    # kořen = co je v repu vidět: verzované a neignorované položky bez teček (node_modules, .std, .gitignore se nepočítají)
+    root = sorted({repo.parts(f)[0] for f in repo.files if not repo.parts(f)[0].startswith('.')})
     det = [f'nejširší složka: {d} ({n})' for n, d in code_w[:2]]
     if len(root) > 15:
         det.append('kořen: ' + ', '.join(sorted(root)[:20]))
@@ -140,7 +141,7 @@ def B1(repo, ctx):
 
 
 def B2(repo, ctx):
-    allf, wrappers = [], 0
+    allf, wrappers, wrap_at = [], 0, set()
     for f in repo.source_files(JS_EXT):
         st = stripped(repo, f)
         total = st.count('\n') + 1
@@ -149,13 +150,36 @@ def B2(repo, ctx):
             inner = sum(1 for _, _, a2, _ in fns if a < a2 < b)
             if total >= 150 and lines >= 0.5 * total and inner >= 3:   # obal modulu createX(){…}; hlídá ho B1
                 wrappers += 1
+                wrap_at.update({(f, line_no - 1), (f, line_no), (f, line_no + 1)})
                 continue
             allf.append((lines, f'{f}:{line_no}'))
-    if not allf:
+    es = ctx.get('eslint')
+    complex_n = None
+    src = 'odhad z textu'
+    if es and es['ok']:
+        sm = __import__('eslint_bridge').summary(es, set(repo.source_files(JS_EXT)))
+        def is_wrap(n, w):
+            f, _, ln = w.rpartition(':')
+            if (f, int(ln)) in wrap_at:
+                return True
+            st = stripped(repo, f)       # obal s víceřádkovým podpisem, který odhad z textu nenašel
+            code = sum(1 for x in st.split('\n') if x.strip())
+            starts = [st.count('\n', 0, m.start()) + 1 for m in FN_START.finditer(st)]
+            inner = sum(1 for x in starts if int(ln) < x <= int(ln) + n * 1.5)
+            return code >= 120 and n >= 0.5 * code and inner >= 3
+        allf = [(n, w) for n, w in sm['fn_len'] if not is_wrap(n, w)]
+        wrappers += len(sm['fn_len']) - len(allf)
+        kloc = max(0.1, sum(repo.text(f).count('\n') for f in repo.source_files(JS_EXT)) / 1000)
+        complex_n = round(len(sm['complex']) / kloc, 2)
+        src = 'ESLint (strom, bez prázdných řádků a komentářů)'
+    if not allf and complex_n is None:
         return res({}, na='žádné JS funkce')
     allf.sort(reverse=True)
-    det = [f'{w}: {n} ř.' for n, w in allf[:5]] + ([f'obalů modulu vynecháno: {wrappers}'] if wrappers else [])
-    return res({'max_fn_lines': allf[0][0], 'fns_over_soft': sum(1 for a in allf if a[0] > 80)}, det)
+    det = [f'zdroj: {src}'] + [f'{w}: {n} ř.' for n, w in allf[:5]] + ([f'obalů modulu vynecháno: {wrappers}'] if wrappers else [])
+    if es and es['ok']:
+        det += [f'složitost {c}: {w}' for c, w in sm['complex'][:3]]
+    return res({'max_fn_lines': allf[0][0] if allf else 0, 'fns_over_soft': sum(1 for a in allf if a[0] > 80),
+                'complex_per_kloc': complex_n}, det)
 
 
 MAP_FILES = ['CLAUDE.md', 'AGENTS.md', 'SKILL.md', 'docs/MAP.md', 'ARCHITECTURE.md', 'docs/ARCHITECTURE.md',
@@ -246,11 +270,20 @@ def B5(repo, ctx):
                 run += 1
                 code += 1 if CODEISH.search(s[2:]) else 0
                 continue
-            if run >= 6 and code >= 0.6 * run:
+            first = i - run + 1
+            block = '\n'.join(lines[i - run:i])
+            prose = any(len(x.strip('/ ').split()) >= 4 and not CODEISH.search(x.strip('/ ')) for x in lines[i - run:i])
+            header = re.search(r'(?i)example|usage|použití|např\.|ukázka|e\.g\.', block) or (first <= 5 and prose)
+            if run >= 6 and code >= 0.6 * run and not header:   # hlavička s ukázkou použití je dokumentace
                 blocks += 1
-                where.append(f'{f}:{i - run + 1} ({run} ř.)')
+                where.append(f'{f}:{first} ({run} ř.)')
             run = code = 0
-    return res({'commented_blocks': blocks}, where[:5])
+    unused = None
+    es = ctx.get('eslint')
+    if es and es['ok']:
+        unused = __import__('eslint_bridge').summary(es, set(repo.source_files(JS_EXT)))['unused']
+        where.append(f'ESLint: nepoužitých proměnných a importů {unused}')
+    return res({'commented_blocks': blocks, 'unused_symbols': unused}, where[:6])
 
 
 # ---------------------------------------------------------------- C: konfigurace
@@ -425,15 +458,17 @@ def D4(repo, ctx):
 
 
 def D5(repo, ctx):
+    """Ořez dt a ztlumení zvuku ve skryté kartě. requestAnimationFrame prohlížeč ve skryté kartě zastaví sám, zvuk ne."""
     files = repo.runtime_js()
     if not repo.grep_files(r'requestAnimationFrame|setAnimationLoop', files):
         return res({}, na='nemá smyčku snímků')
     det, miss = [], 0
-    if not repo.grep_files(r'visibilitychange|document\.hidden|makeLoop', files):
-        miss += 1; det.append('chybí pauza při skryté kartě')
-    if not repo.grep_files(r'Math\.min\s*\(\s*[\w.]*dt|Math\.min\s*\([^)]*,\s*[\w.]*dt\b|clamp\w*\([^)]*\bdt\b|'
-                           r'MAX_?DT|maxDt|maxDelta|makeLoop', files, re.I):
+    if not repo.grep_files(r'Math\.min\s*\(\s*[\w.]*dt|Math\.min\s*\([^)]*,\s*[\w.]*dt\b|\bdt\w*\s*=\s*Math\.min\s*\(|'
+                           r'clamp\w*\([^)]*\bdt\b|MAX_?DT|maxDt|maxDelta|max_?frame|max_?(sub)?steps|makeLoop', files, re.I):
         miss += 1; det.append('chybí ořez dt')
+    if repo.grep_files(r'AudioContext|new Audio\s*\(|<audio|Howl', files) and \
+            not repo.grep_files(r'visibilitychange|makeLoop', files):
+        miss += 1; det.append('zvuk hraje i ve skryté kartě (chybí posluchač visibilitychange)')
     return res({'loop_hygiene_missing': miss}, det)
 
 

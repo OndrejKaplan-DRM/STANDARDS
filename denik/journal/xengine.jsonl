@@ -1,0 +1,5 @@
+{"t":"2026-12-05T20:38:26","p":"xengine","s":"2026-12-05-audit-standardy","k":"sess","x":"start: audit sw-standardy (mimo sešny, jen návrh)","min":0}
+{"t":"2026-12-05T20:38:26","p":"xengine","s":"2026-12-05-audit-standardy","k":"exp","x":"Audit sw-standardy na etapě S2","r":"ok","why":"S2 splněna po project.json (77/85/95 %); skutečné nálezy G4, D4, C3 store.js, D2; návrh N-301 podle vlastníků","ref":"docs/navrhy/N-301-standardy.md","min":0,"imp":3,"conf":4,"tags":["std"],"env":{"gpu_low":"Intel HD 520","three":"0.187.0","rapier3d-compat":"0.21.0","esbuild":"0.28.2"}}
+{"t":"2026-12-05T20:38:26","p":"xengine","s":"2026-12-05-audit-standardy","k":"warn","x":"Kontrola ořezu dt nepoznala maxFrame a strop kroků v jádře","why":"falešný poplach D5; opraveno ve sw-standardy 1.1","min":0,"imp":2,"tags":["std","heuristika"]}
+{"t":"2026-12-05T20:38:26","p":"xengine","s":"2026-12-05-audit-standardy","k":"note","x":"Deník .std/ má merge=union: sešny A, B a svodná mohou zapisovat souběžně","min":0,"tags":["std"]}
+{"t":"2026-12-05T20:38:26","p":"xengine","s":"2026-12-05-audit-standardy","k":"sess","x":"konec: audit sw-standardy, návrh N-301","min":0,"why":"trvání 1 min"}

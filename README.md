@@ -1,5 +1,7 @@
 # STANDARDS — standardy softwarových projektů
 
+[English](README.en.md) · interní experiment, zatím nezveřejňovat
+
 Skill a nástroj, které dávají malým webovým aplikacím a hrám (Three.js, JavaScript, jednosouborové buildy, vývoj s AI) profesionální strukturu a učí se z chyb napříč projekty.
 
 - **50 standardů** v 10 kategoriích (`standards.json`) s měkkými a tvrdými mezemi.
@@ -14,6 +16,8 @@ Skill a nástroj, které dávají malým webovým aplikacím a hrám (Three.js, 
 ```text
 python3 scripts/std.py check ../MojeHra --stage S2     audit → text + ../MojeHra/.std/out/report.html
 python3 scripts/std.py init  ../MojeHra --stage S1 --shell --docs
+python3 scripts/std.py check ../MojeHra --stage S2 --eslint   přesná čísla z ESLintu (jen vestavěná pravidla, přes npx)
+python3 scripts/std.py init  ../Repo --minimal                 jen project.json a .std/ (repa s vlastníky oblastí)
 python3 scripts/std.py list                            katalog standardů
 ```
 
@@ -34,8 +38,8 @@ denik/              globální deník přes projekty: journal/<projekt>.jsonl, l
 ## Testy
 
 ```text
-python3 scripts/selftest.py        35 kontrol na nastraženém a čistém repu
-node scripts/test_shell.cjs        18 kontrol panelu v headless Chromiu (Playwright)
+python3 scripts/selftest.py        46 kontrol: nastražené, čisté a falešně poplachové repo (část ESLint bez npx přeskočí)
+node scripts/test_shell.cjs        19 kontrol panelu v headless Chromiu (Playwright)
 ```
 
 ## Jako skill v Claude
@@ -44,4 +48,4 @@ Složka repa je složka skillu (`SKILL.md` v kořeni). Zabalit: `zip -r sw-stand
 
 ## Autor
 
-Zadání a odborná kontrola Ondřej Kaplan; navrhla a napsala Kristína (Claude Opus 5.5, Anthropic), 2026-12-05. Licence zatím nezvolena.
+Zadání a odborná kontrola Ondřej Kaplan; navrhla a napsala Kristína (Claude Opus 5.5, Anthropic), 2026-12-05. Licence MIT (`LICENSE`).

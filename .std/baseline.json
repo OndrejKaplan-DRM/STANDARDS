@@ -1,7 +1,8 @@
 {
- "std_version": "1.0.0",
- "date": "2026-12-05T20:09",
+ "std_version": "1.1.0",
+ "date": "2026-12-05T20:43",
  "stage": "S2",
+ "eslint": false,
  "results": {
   "A1": {
    "f": 1.0,
@@ -17,20 +18,20 @@
    }
   },
   "A3": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "max_file_mb": null,
-    "tree_mb": null
+    "max_file_mb": 0.0,
+    "tree_mb": 0.3
    }
   },
   "A4": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "depth": null,
-    "dir_width": null,
-    "asset_dir_width": null,
-    "root_entries": null,
-    "files": null
+    "depth": 2,
+    "dir_width": 10,
+    "asset_dir_width": 0,
+    "root_entries": 13,
+    "files": 41
    }
   },
   "A5": {
@@ -42,15 +43,16 @@
   "B1": {
    "f": 1.0,
    "values": {
-    "max_lines": 441,
+    "max_lines": 476,
     "files_over_soft": 0
    }
   },
   "B2": {
-   "f": 0.906,
+   "f": 0.876,
    "values": {
-    "max_fn_lines": 96,
-    "fns_over_soft": 1
+    "max_fn_lines": 101,
+    "fns_over_soft": 1,
+    "complex_per_kloc": null
    }
   },
   "B3": {
@@ -68,7 +70,8 @@
   "B5": {
    "f": 1.0,
    "values": {
-    "commented_blocks": 0
+    "commented_blocks": 0,
+    "unused_symbols": null
    }
   },
   "C1": {
@@ -212,7 +215,7 @@
   "G3": {
    "f": 1.0,
    "values": {
-    "bugs_with_test_pct": 80
+    "bugs_with_test_pct": 83
    }
   },
   "G4": {
@@ -228,9 +231,9 @@
    }
   },
   "H1": {
-   "f": 0.75,
+   "f": 1.0,
    "values": {
-    "manifest_fields": 6
+    "manifest_fields": 7
    }
   },
   "H2": {
@@ -264,9 +267,9 @@
    }
   },
   "I2": {
-   "f": 0.5,
+   "f": 1.0,
    "values": {
-    "license_problems": 1
+    "license_problems": 0
    }
   },
   "I3": {
@@ -302,7 +305,7 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 5
+    "decisions": 7
    }
   },
   "J4": {

@@ -77,6 +77,10 @@ python3 STANDARDS/scripts/std.py digest --global STANDARDS/denik/journal --out S
 
 `global.md` ukáže témata, která selhala ve **2 a více projektech**: to jsou kandidáti na nové pravidlo ve skillu nebo na nový antipattern. Pravidlo zobecni až po druhém projektu, ne po prvním (ochrana proti přeučení).
 
+## Souběžné sešny
+
+`.std/.gitattributes` obsahuje `journal.jsonl merge=union`: když dvě větve přidají řádky, sloučení je spojí bez konfliktu (ověřeno 2026-12-05). Pořadí řádků po sloučení nemusí být časové; výtah řadí podle váhy, ne podle pořadí.
+
 ## Pasti
 
 - Zápis až na konci sešny: polovina věcí se zapomene a čas `min` je nesmyslný. Zapisuj hned.
