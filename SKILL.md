@@ -3,7 +3,7 @@ name: sw-standardy
 description: Standardy Ondřejových webových aplikací a her (Three.js/JS): audit 50 standardů po etapách S0–S3, „mávnutí proutkem“ (std check → opravy podle priority), panel std-shell, deník pokusů s výtahy. Při #Standards, auditu, zakládání nebo zprofesionalizování projektu.
 ---
 
-# Standardy softwaru (sw-standardy 1.1)
+# Standardy softwaru (sw-standardy 1.2)
 
 Živá verze a globální deník: **github.com/OndrejKaplan-DRM/STANDARDS** (kořen repa = kořen skillu). V nové sešně: `add_repo` (owner `OndrejKaplan-DRM`, repo `STANDARDS`, přístup push), mělký klon a pak `python3 STANDARDS/scripts/std.py …`. Uložený skill může být starší než repo: když se liší `version` v `standards.json`, platí repo. Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.
 
@@ -65,6 +65,8 @@ std init <repo> --stage S0 --shell --docs
 std init <repo> --stage S2 --minimal     # repo s vlastníky oblastí: jen project.json a .std/
 ```
 
+Typ projektu `--type app | library | tool` (výchozí `app`): knihovna (vkládá se do cizích aplikací) nemá panel, dev režim, profily ani rozpočet snímku a `demo/`, `examples/` se nepočítají do jejího kódu; nástroj (příkazová řádka, skript, skill) nemá ani smyčku, klávesy a kontrolu WebGL. Seznam v `standards.json` → `types`. Typ je lepší než hromada výjimek se stejným důvodem.
+
 Vytvoří `project.json` (co je v `package.json`, nekopíruje), `.std/` (deník, výjimky, atestace), doplní `.gitignore`, se `--shell` zkopíruje `std-core.js` a `std-shell.js` do `src/std/`, s `--docs` README, CLAUDE.md, CHANGELOG.md a `credits.json`. Nic nepřepisuje. Pak doplň `author`, `license`, `ai.models` a `profiles` (vzor `templates/project.example.json`). Kostra zapojení panelu: `templates/demo.html`.
 
 ## 5. Deník (podrobně v references/denik.md)
@@ -77,6 +79,8 @@ std log bug "NaN v kolizi" --why "nulová normála" --ref test/t_nan.mjs
 std log win "screenshoty jako mřížka 3×3" --why "9× méně obrázků v kontextu"
 std session end "shrnutí"        # vygeneruje .std/digest.md
 ```
+
+Chyba cizího nástroje nebo tohoto skillu není chyba projektu: `std log warn` (+ podnět), ne `bug` (jinak G3 hlásí chybu bez testu).
 
 Zapisuj **při události** (pokus skončil, rozhodnutí, příčina chyby, nečekaná cena, osvědčený postup), ne podle hodin. 200 stejných pokusů = jeden záznam `--n 200`. Lekce (≤ 40 řádků, s rozsahem a důkazem) piš do `.std/lessons.md`, když je za výtahem 50+ záznamů nebo na konci sešny.
 
@@ -132,7 +136,7 @@ Zapisuj **při události** (pokus skončil, rozhodnutí, příčina chyby, neče
 | `scripts/scan.py`, `chk_code.py`, `chk_app.py` | inventář repa, lexer JS, kontroly A–D a E–J |
 | `scripts/journal.py`, `ops.py`, `report.py` | deník a výtahy; init, map, stats, výjimky, atestace; text a HTML report |
 | `scripts/eslint_bridge.py` | volitelné napojení na ESLint (`--eslint`) |
-| `scripts/selftest.py`, `test_shell.cjs` | samotest nástroje (46 kontrol) a panelu v Chromiu (19 kontrol) |
+| `scripts/selftest.py`, `test_shell.cjs` | samotest nástroje (53 kontrol) a panelu v Chromiu (19 kontrol) |
 | `templates/std-core.js` | nastavení se schématem, registr kláves, disposer, smyčka, profil, kontrola při startu |
 | `templates/std-shell.js`, `demo.html` | ovládací panel a ukázka zapojení |
 | `templates/*` | project.example.json, credits.json, README.md, CLAUDE.md, CHANGELOG.md |

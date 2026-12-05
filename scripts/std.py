@@ -78,7 +78,7 @@ def fulfil(m, v):
     return 0.0 if v <= h else (v - h) / (s - h)
 
 
-def evaluate(std, out, waivers, stage):
+def evaluate(std, out, waivers, stage, type_na=None):
     tier = dict(zip(['S0', 'S1', 'S2', 'S3'], std['tier']))
     r = {'id': std['id'], 'name': std['name'], 'cat': std['id'][0], 'check': std['check'],
          'tier': tier[stage], 'tiers': std['tier'], 'effort': std['effort'], 'fix': std['fix'],
@@ -95,7 +95,9 @@ def evaluate(std, out, waivers, stage):
     if cap is not None:
         f = cap if f is None else min(f, cap)
     w = waivers.get(std['id'])
-    if out.get('na'):
+    if type_na:
+        r.update(status='na', f=None, note=type_na)
+    elif out.get('na'):
         r.update(status='na', f=None, note=out['na'])
     elif w and str(w.get('until', '')) >= dt.date.today().isoformat() and w.get('reason'):
         r.update(status='waived', f=f, note=f'výjimka do {w["until"]}: {w["reason"]}')
@@ -194,13 +196,16 @@ def run_check(root, stage=None, eslint=False):
             out = fn(repo, ctx) if fn else {'values': {}, 'na': 'kontrola chybí'}
         except Exception as ex:  # kontrola nesmí shodit audit
             out = {'values': {}, 'detail': [f'chyba kontroly: {ex!r}']}
-        results.append(evaluate(s, out, ctx['waivers'], stage))
+        typ = ctx['std'].get('type', 'app')
+        tdef = cat.get('types', {}).get(typ, {})
+        type_na = f'netýká se (typ projektu: {tdef.get("name", typ)})' if s['id'] in tdef.get('na', []) else None
+        results.append(evaluate(s, out, ctx['waivers'], stage, type_na))
     sc = score(results, cat['stages'], stage)
     regs, trend, base_date = ratchet(results, root, eslint and bool((ctx['eslint'] or {}).get('ok')))
     return {'std_version': cat['version'], 'date': dt.datetime.now().isoformat(timespec='minutes'),
             'root': os.path.abspath(root), 'project': ctx['project'].get('name') or os.path.basename(os.path.abspath(root)),
             'version': ctx['project'].get('version') or (read_json(os.path.join(root, 'package.json'), {}) or {}).get('version'),
-            'stage': stage, 'score': sc, 'results': results, 'recommend': recommend(results, stage),
+            'stage': stage, 'type': ctx['std'].get('type', 'app'), 'score': sc, 'results': results, 'recommend': recommend(results, stage),
             'regressions': regs, 'trend': trend, 'baseline_date': base_date,
             'categories': cat['categories'], 'stages': cat['stages'],
             'eslint': (ctx['eslint'] or {}).get('why') if eslint else 'nepoužit (--eslint)'}
@@ -218,6 +223,7 @@ def main(argv=None):
     i = sub.add_parser('init'); i.add_argument('repo', nargs='?', default='.'); i.add_argument('--stage', default='S1')
     i.add_argument('--shell', action='store_true'); i.add_argument('--docs', action='store_true')
     i.add_argument('--minimal', action='store_true', help='jen project.json a .std/ (repa s vlastníky oblastí)')
+    i.add_argument('--type', default='app', choices=['app', 'library', 'tool'], help='typ projektu: app (výchozí), library, tool')
     lst = sub.add_parser('list'); lst.add_argument('--stage')
     m = sub.add_parser('map'); m.add_argument('repo', nargs='?', default='.')
     st = sub.add_parser('stats'); st.add_argument('repo', nargs='?', default='.'); st.add_argument('--release', action='store_true')
@@ -264,7 +270,7 @@ def main(argv=None):
         print(report.catalog(load_catalog(), args.stage))
         return 0
     if args.cmd == 'init':
-        print(ops.init(args.repo, args.stage, args.shell, args.docs, HERE, args.minimal))
+        print(ops.init(args.repo, args.stage, args.shell, args.docs, HERE, args.minimal, args.type))
         return 0
     if args.cmd == 'map':
         print(ops.make_map(args.repo))

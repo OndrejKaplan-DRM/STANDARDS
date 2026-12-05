@@ -424,10 +424,20 @@ def D1(repo, ctx):
     return res({'unreleased_kinds': len(bad)}, bad)
 
 
+def attest_values(ctx, sid, keys):
+    """Atestace jako {metrika: hodnota}: číslo patří první metrice, slovník (std attest --key) se čte po klíčích."""
+    a = ctx['attest'].get(sid)
+    if not a:
+        return None, None
+    v = a['value']
+    vals = {k: v.get(k) for k in keys} if isinstance(v, dict) else {keys[0]: v, **{k: None for k in keys[1:]}}
+    return vals, f'atestace {a["date"]}: {a.get("note", "")}'
+
+
 def D2(repo, ctx):
-    a = ctx['attest'].get('D2')
-    if a:
-        return res({'cycle_growth_pct': a['value']}, [f'atestace {a["date"]}: {a.get("note", "")}'])
+    vals, note = attest_values(ctx, 'D2', ['cycle_growth_pct'])
+    if vals:
+        return res(vals, [note])
     tests = [f for f in repo.files if repo.is_test(f) and (re.search(r'(?i)leak|cycle|cyklus|uklid|úklid', f)
              or re.search(r'cycleTest|renderer\.info\.memory', repo.text(f)))]
     if tests:
@@ -466,9 +476,11 @@ def D5(repo, ctx):
     if not repo.grep_files(r'Math\.min\s*\(\s*[\w.]*dt|Math\.min\s*\([^)]*,\s*[\w.]*dt\b|\bdt\w*\s*=\s*Math\.min\s*\(|'
                            r'clamp\w*\([^)]*\bdt\b|MAX_?DT|maxDt|maxDelta|max_?frame|max_?(sub)?steps|makeLoop', files, re.I):
         miss += 1; det.append('chybí ořez dt')
-    if repo.grep_files(r'AudioContext|new Audio\s*\(|<audio|Howl', files) and \
+    # jen trvalý zvuk (hudba, smyčka, ambient); jednorázové pípnutí na stisk uživatele ve skryté kartě nehraje (podnět Screenshoter)
+    lasting = repo.grep_files(r'\.loop\s*=\s*true|\bloop\s*:\s*true|<audio[^>]*\bloop\b|\b(music|hudb\w*|ambient\w*|soundtrack)\b', files, re.I)
+    if lasting and repo.grep_files(r'AudioContext|new Audio\s*\(|<audio|Howl', files) and \
             not repo.grep_files(r'visibilitychange|makeLoop', files):
-        miss += 1; det.append('zvuk hraje i ve skryté kartě (chybí posluchač visibilitychange)')
+        miss += 1; det.append('trvalý zvuk (hudba nebo smyčka) hraje i ve skryté kartě (chybí posluchač visibilitychange)')
     return res({'loop_hygiene_missing': miss}, det)
 
 

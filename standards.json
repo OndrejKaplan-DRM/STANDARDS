@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updated": "2026-12-05",
-  "about": "Jediný zdroj pravdy pro 50 standardů. Úroveň 'tier' má 4 znaky pro etapy S0 S1 S2 S3: '-' vypnuto, 'i' jen informace, 'w' počítá se do křivky, 'G' brána (nesmí překročit tvrdou mez). Každá metrika má měkkou mez (cíl, plné splnění) a tvrdou mez (nepřijatelné); mezi nimi plnění klesá lineárně. Je-li soft > hard, platí 'víc je lépe'.",
+  "about": "Jediný zdroj pravdy pro 50 standardů. Úroveň 'tier' má 4 znaky pro etapy S0 S1 S2 S3: '-' vypnuto, 'i' jen informace, 'w' počítá se do křivky, 'G' brána (nesmí překročit tvrdou mez). Každá metrika má měkkou mez (cíl, plné splnění) a tvrdou mez (nepřijatelné); mezi nimi plnění klesá lineárně. Je-li soft > hard, platí 'víc je lépe'. Typ projektu (project.json → std.type: app | library | tool) vypíná standardy, které se ho netýkají (seznam 'types').",
   "stages": {
     "S0": {
       "name": "Skica",
@@ -1059,5 +1059,44 @@
       ],
       "fix": "std waive <ID> --reason '...' --until 2027-03-01."
     }
-  ]
+  ],
+  "types": {
+    "app": {
+      "name": "aplikace nebo hra (výchozí)",
+      "na": []
+    },
+    "library": {
+      "name": "knihovna vkládaná do cizích aplikací",
+      "na": [
+        "E1",
+        "E3",
+        "F1",
+        "F2",
+        "F3",
+        "F5",
+        "H2"
+      ],
+      "note": "demo/, examples/ se nepočítají do běhového kódu (podnět Screenshoter 2026-12-05)"
+    },
+    "tool": {
+      "name": "nástroj bez vlastního UI (příkazová řádka, skripty, skill)",
+      "na": [
+        "D3",
+        "D4",
+        "D5",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "G4",
+        "H2"
+      ]
+    }
+  }
 }

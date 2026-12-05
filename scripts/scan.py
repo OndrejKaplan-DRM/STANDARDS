@@ -120,8 +120,10 @@ class Repo:
 
     def runtime_js(self):
         """JS aplikace (bez testů, nástrojů a knihoven std-core/std-shell: body se dávají za jejich volání, ne za kopii)."""
+        skip = {'demo', 'demos', 'example', 'examples'} if self.cfg.get('type') in ('library', 'tool') else set()
         return [f for f in self.source_files(JS_EXT | {'.html', '.htm'})
-                if not self.is_test(f) and not self.is_tool(f) and self.parts(f)[-1] not in STD_LIBS]
+                if not self.is_test(f) and not self.is_tool(f) and self.parts(f)[-1] not in STD_LIBS
+                and self.parts(f)[0] not in skip]
 
     def text(self, f):
         if f not in self._text:

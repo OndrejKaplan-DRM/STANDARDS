@@ -71,6 +71,10 @@ Poznatky: (1) heuristika bez ověření v kódu by v těchto dvou repech vedla k
 
 ESLint (verze 1.1): jen vestavěná pravidla, aby nebyly potřeba pluginy. Složitost nad 20 (výchozí mez ESLintu) na 1 000 řádků: FireLab 2,14, xEngine 1,67, SlunecniSoustava 1,28 → cíl 1, mez 4. Délky funkcí ze stromu jsou kratší než z textu (bez prázdných řádků a komentářů); obaly modulů se vynechávají i u víceřádkových podpisů.
 
+## Kalibrace 3: první projektová sešna (Screenshoter, 2026-12-05, verze 1.2)
+
+Souběžná sešna Screenshoter proutek provedla sama podle SKILL.md (S2 91/94/97 %), nástroj neměnila a zapsala 7 podnětů. Hlavní sešna je zpracovala: typ projektu (knihovna), 4 falešné poplachy (G4, D4 přes demo/, D5, H5), 1 chyba nástroje (attest --key) a 1 pravidlo (warn × bug). Kopie Screenshoteru s typem `library` bez výjimek: S2 0,93, zbývá jen oprávněná výjimka B1. FireLab, xEngine a SlunecniSoustava beze změny výsledku. Model „projektová sešna píše podněty, hlavní sešna ladí nástroj“ funguje.
+
 ## Předchůdci (podobné nápady jinde)
 
 - **Fitness functions** (Ford, Parsons, Kua: Building Evolutionary Architectures, 2017): automatické architektonické zábrany. Přesně „měkké standardy s ostrými čísly“.
@@ -93,4 +97,5 @@ Ondřej založil jedno repo `OndrejKaplan-DRM/STANDARDS` (2026-12-05). Kořen re
 ## Změny skillu
 
 - 1.0.0 (2026-12-05): první verze, 50 standardů, std.py, std-core.js, std-shell.js, deník, kalibrace na 3 repech.
+- 1.2.0 (2026-12-05): typ projektu, podněty Screenshoteru (attest --key, G4, D4, D5, H5).
 - 1.1.0 (2026-12-05): ESLint, --minimal, merge=union, #dev, 6 opravených falešných poplachů, anglické README, MIT.

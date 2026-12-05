@@ -18,7 +18,8 @@
   "budgets": {"low": {"draw_calls": 300, "tris_k": 500, "frame_p95_ms": 33}, "high": {"draw_calls": 1500, "tris_k": 3000}},
   "std": {
     "stage": "S1",
-    "std_version": "1.0.0",
+    "type": "app | library | tool",
+    "std_version": "1.2.0",
     "dist_committed": "",
     "src_dirs": ["src"],
     "dist_dirs": [],

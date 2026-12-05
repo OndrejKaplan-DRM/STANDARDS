@@ -3,7 +3,7 @@ import datetime as dt
 import os
 import re
 
-from chk_code import res, stripped
+from chk_code import WEBGL_RE, attest_values, res, stripped
 
 SHELL = r'mountShell\s*\('
 
@@ -118,11 +118,10 @@ def F1(repo, ctx):
 
 
 def _attest_or_presence(repo, ctx, sid, keys, presence_rx):
-    a = ctx['attest'].get(sid)
-    if a:
-        vals = a['value'] if isinstance(a['value'], dict) else {keys[0]: a['value']}
-        return res({k: vals.get(k) for k in keys}, [f'atestace {a["date"]}: {a.get("note", "")}'])
-    if not repo.grep_files(r'WebGLRenderer|getContext|requestAnimationFrame', _rt(repo)):
+    vals, note = attest_values(ctx, sid, keys)
+    if vals:
+        return res(vals, [note])
+    if not repo.grep_files(WEBGL_RE + r'|requestAnimationFrame', _rt(repo)):
         return res({}, na='není to vykreslovací aplikace')
     pool = _rt(repo) if sid == 'F2' else repo.files[:5000]
     pres = repo.grep_files(presence_rx, pool, re.I)
@@ -164,7 +163,7 @@ def F4(repo, ctx):
 
 def F5(repo, ctx):
     files = _rt(repo)
-    if not repo.grep_files(r'WebGLRenderer|getContext', files):
+    if not repo.grep_files(WEBGL_RE, files):
         return res({}, na='není to vykreslovací aplikace')
     ok = repo.grep_files(r'setPixelRatio\s*\([^)]*(scale|factor|dyn|ratio\s*\*)|dynamicRes|adaptiv|autoQuality|'
                          r'resolutionScale|renderScale', files, re.I)
@@ -202,7 +201,7 @@ def G3(repo, ctx):
 
 def G4(repo, ctx):
     files = _rt(repo)
-    if not repo.grep_files(r'WebGLRenderer|getContext', files):
+    if not repo.grep_files(WEBGL_RE, files):   # 2D plátno (snímek, graf) není vykreslovací aplikace (podnět Screenshoter)
         return res({}, na='není to vykreslovací aplikace')
     ok = repo.grep_files(r'checkCapabilities\s*\(|isWebGL2?Available|selfTest|selftest|bootCheck|WebGL\s*(není|nejde|not\s+(available|supported))|'
                          r'getContext\s*\(\s*[\'"]webgl2[\'"]\s*\)\s*\)?\s*;?\s*(if|\?|\|\|)|!\s*\w*gl\b', files, re.I)
@@ -267,7 +266,7 @@ def H5(repo, ctx):
         'README': bool(readme),
         'spuštění': bool(re.search(r'(?i)spu[sš]t|run|start|otev[řr]', t)),
         'build/test': bool(re.search(r'(?i)build|test|sestav', t)),
-        'struktura': bool(re.search(r'(?i)struktur|structure|kde co je|map', t + (repo.text(ai) if ai else ''))),
+        'struktura': bool(re.search(r'(?i)struktur|structure|kde co je|map|soubory|files|layout', t + (repo.text(ai) if ai else ''))),
         'soubor pro AI': bool(ai),
     }
     return res({'docs_items': sum(items.values())}, [f'chybí: {", ".join(k for k, v in items.items() if not v) or "nic"}'])

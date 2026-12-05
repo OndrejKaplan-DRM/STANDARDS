@@ -21,12 +21,13 @@
   },
   "std": {
     "stage": "S2",
-    "std_version": "1.0.0",
+    "std_version": "1.2.0",
     "src_dirs": [
       "scripts",
       "templates"
     ],
-    "build": "none"
+    "build": "none",
+    "type": "tool"
   },
   "version": "1.0.0",
   "license": "MIT"

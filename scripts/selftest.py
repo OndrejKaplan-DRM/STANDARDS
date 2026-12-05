@@ -63,7 +63,7 @@ def fp_cases():
     with tempfile.TemporaryDirectory() as root:
         write(root, 'src/loop.js', "export function run(){ let last = 0;\n function tick(t){ requestAnimationFrame(tick);\n"
               "  const raw = (t - last) / 1000, dt = Math.min(raw, 0.1); last = t; return dt; }\n tick(0); }\n")
-        write(root, 'src/audio.js', "export const ctx = new AudioContext();\n")
+        write(root, 'src/audio.js', "export const ctx = new AudioContext();\nexport const music = new Audio('hudba.ogg'); music.loop = true;\n")
         write(root, 'src/index.js', "// Veřejné API knihovny. Použití:\n//\n//   import { run } from './loop.js';\n"
               "//   const a = run();\n//   a.start();\n//   a.stop();\n//   if (a) { a.x = 1; }\nexport { run } from './loop.js';\n")
         write(root, 'src/main.js', "const q = Object.fromEntries(new URLSearchParams(location.search));\nif (q.diag === '1') { console.info('diag'); }\n"
@@ -110,6 +110,31 @@ def eslint_case():
         expect('ESLint: console.log jen v běhovém kódu (nástroj se nepočítá)', val('G5', 'console_calls') == 1, val('G5', 'console_calls'))
         expect('ESLint: nepoužitá proměnná', val('B5', 'unused_symbols') == 1, val('B5', 'unused_symbols'))
         expect('ráčna nesrovnává odhad s ESLintem', p.returncode == 0 and not rep['regressions'], rep['regressions'])
+
+
+def podnety_screenshoter():
+    """Podněty projektové sešny Screenshoter (2026-12-05), verze 1.2.0."""
+    with tempfile.TemporaryDirectory() as root:
+        write(root, 'screenshoter.js', "export function snimek(){ const c = document.createElement('canvas');\n"
+              " const g = c.getContext('2d'); const a = new AudioContext(); a.close(); return g; }\n")
+        write(root, 'demo/index.html', "<script type=module>const r = new THREE.WebGLRenderer();</script>\n")
+        write(root, 'CLAUDE.md', "# Pravidla\n\n## Soubory\n- screenshoter.js: knihovna\n")
+        write(root, 'README.md', "# Screenshoter\nSpuštění: otevři demo. Build: python3 tools/build.py, test: tools/test.\n")
+        subprocess.run(['git', 'init', '-q'], cwd=root)
+        run('init', root, '--stage', 'S2', '--type', 'library', '--minimal')
+        run('attest', 'D2', '0', '--key', 'cycle_growth_pct', '--note', 'test', '--repo', root)
+        p = run('check', root, '--json', '--no-html')
+        expect('attest D2 --key nespadne', p.returncode == 0 and p.stdout.startswith('{'), p.stderr[-300:])
+        rep = json.loads(p.stdout)
+        R = {r['id']: r for r in rep['results']}
+        expect('typ knihovna: E1, E3, F1, F2, F3, F5, H2 netýká se',
+               all(R[i]['status'] == 'na' and 'knihovna' in R[i].get('note', '') for i in ('E1', 'E3', 'F1', 'F2', 'F3', 'F5', 'H2')),
+               {i: R[i]['status'] for i in ('E1', 'E3', 'F1', 'F2', 'F3', 'F5', 'H2')})
+        expect('knihovna: WebGL jen v demo/ → D4 netýká se', R['D4']['status'] == 'na', R['D4'].get('note'))
+        expect('G4: 2D plátno není vykreslovací aplikace', R['G4']['status'] == 'na', R['G4'].get('note'))
+        expect('D5: jednorázový zvuk bez hudby nehlásí', R['D5']['status'] in ('na', 'ok'), R['D5']['detail'])
+        expect('H5: oddíl Soubory je struktura', 'struktura' not in ' '.join(R['H5']['detail']), R['H5']['detail'])
+        expect('D2 z atestace --key = splněno', R['D2']['f'] == 1.0, R['D2'])
 
 
 def clean_project():
@@ -202,6 +227,7 @@ def main():
     clean_project()
     fp_cases()
     eslint_case()
+    podnety_screenshoter()
     print(f'\n{"VŠE PROŠLO" if not fails else "SELHALO: " + ", ".join(fails)}')
     return 1 if fails else 0
 

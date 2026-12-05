@@ -2,6 +2,20 @@
 
 Formát podle Keep a Changelog, verze podle SemVer. Verze skillu = `version` v `standards.json`.
 
+## [1.2.0] – 2026-12-05
+
+Podněty první projektové sešny (Screenshoter, `denik/podnety/screenshoter.md`).
+
+### Přidáno
+- Typ projektu `std.type: app | library | tool` (`std init --type`): standardy, které se typu netýkají, jsou „netýká se“ místo výjimek. U knihovny a nástroje se `demo/` a `examples/` nepočítají do běhového kódu. Screenshoter: 11 výjimek → 1.
+- SKILL.md: chyba cizího nástroje nebo skillu → `std log warn`, ne `bug`.
+
+### Opraveno
+- `std attest <ID> <hodnota> --key <metrika>` u standardu s jednou metrikou shodil `std check` (TypeError); atestace se teď čte jednotně (`attest_values`).
+- G4 a F5 berou jako vykreslovací aplikaci jen WebGL, ne každé `getContext` (2D plátno snímku není hra).
+- D5 hlásí zvuk ve skryté kartě jen u trvalého zvuku (hudba, smyčka, ambient), ne u jednorázového pípnutí.
+- H5 pozná strukturu i v oddílu „Soubory“ / „Files“ / „Layout“.
+
 ## [1.1.0] – 2026-12-05
 
 Ladění po prvních dvou proutcích (FireLab, xEngine) a Ondřejovo „ano“ k ESLintu a anglickému README.

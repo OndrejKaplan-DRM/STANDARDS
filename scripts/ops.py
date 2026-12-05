@@ -36,7 +36,7 @@ def _copy_if_missing(src, dst, done):
     done.append(f'vytvořen {os.path.relpath(dst)}')
 
 
-def init(root, stage, shell, docs, here, minimal=False):
+def init(root, stage, shell, docs, here, minimal=False, ptype='app'):
     done = []
     tpl = os.path.join(here, '..', 'templates')
     pj_path = os.path.join(root, 'project.json')
@@ -52,7 +52,7 @@ def init(root, stage, shell, docs, here, minimal=False):
               'env': {},
               'profiles': {},
               'budgets': {},
-              'std': {'stage': stage, 'std_version': _rj(os.path.join(here, '..', 'standards.json'), {}).get('version')}}
+              'std': {'stage': stage, 'type': ptype, 'std_version': _rj(os.path.join(here, '..', 'standards.json'), {}).get('version')}}
         if not pkg.get('version'):
             pj['version'] = '0.1.0'
         _wj(pj_path, pj)

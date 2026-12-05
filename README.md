@@ -38,7 +38,7 @@ denik/              globální deník přes projekty: journal/<projekt>.jsonl, l
 ## Testy
 
 ```text
-python3 scripts/selftest.py        46 kontrol: nastražené, čisté a falešně poplachové repo (část ESLint bez npx přeskočí)
+python3 scripts/selftest.py        53 kontrol: nastražené, čisté a falešně poplachové repo (část ESLint bez npx přeskočí)
 node scripts/test_shell.cjs        19 kontrol panelu v headless Chromiu (Playwright)
 ```
 
