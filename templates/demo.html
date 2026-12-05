@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>std-shell ukázka</title>
+<style>html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// Ukázka zapojení std-core + std-shell do aplikace. Kostra, kterou jde zkopírovat do nového projektu.
+import { AUDIO_SCHEMA, checkCapabilities, createDisposer, createKeymap, createSettings, detectProfile, makeLoop } from './std-core.js';
+import { mountShell } from './std-shell.js';
+
+const caps = checkCapabilities({ needWebGL2: false });           // G4: kontrola při startu
+const settings = createSettings({                                // C1: jedno schéma, C3: odolné načtení
+  key: 'demo.settings', version: 2,
+  schema: {
+    'quality': { type: 'enum', default: 'auto', label: 'Kvalita', group: 'Obraz',
+      options: [{ value: 'auto', label: 'automaticky' }, { value: 'low', label: 'nízká' }, { value: 'mid', label: 'střední' }, { value: 'high', label: 'vysoká' }] },
+    'count': { type: 'number', default: 120, min: 10, max: 2000, step: 10, label: 'Počet částic', group: 'Obraz', hint: 'Otevřená mez: počet je nastavení, ne číslo v kódu.' },
+    'speed': { type: 'number', default: 1, min: 0.1, max: 4, step: 0.1, label: 'Rychlost', unit: '×', group: 'Hra' },
+    'debug.grid': { type: 'bool', default: false, label: 'Mřížka', scope: 'dev', group: 'Ladění' },
+    ...AUDIO_SCHEMA,
+  },
+  migrate: (old, from) => (from === 1 ? { ...old, count: old.particles } : old),
+});
+const keymap = createKeymap({                                    // E2: jeden registr kláves
+  pauza: { keys: ['KeyP'], label: 'Pauza' },
+  rychleji: { keys: ['Equal', 'NumpadAdd'], label: 'Rychleji' },
+  pomaleji: { keys: ['Minus', 'NumpadSubtract'], label: 'Pomaleji' },
+});
+
+const canvas = document.getElementById('c');
+const ctx2d = canvas.getContext('2d');
+const live = { objects: 0 };                                     // počítadlo „GPU“ prostředků pro test cyklu
+let app = null;
+let frames = 0;
+
+function startApp() {                                            // D1: všechno, co vznikne, vlastní disposer
+  const d = createDisposer();
+  const n = settings.get('count');
+  const parts = d.own({ list: Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), vx: Math.random() - 0.5, vy: Math.random() - 0.5 })),
+    dispose() { this.list.length = 0; live.objects -= 1; } });
+  live.objects += 1;
+  const fit = () => { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio; };
+  fit();
+  d.on(window, 'resize', fit);
+  if (new URLSearchParams(location.search).has('leak')) { live.objects += 1; }   // záměrný únik pro ověření testu
+  const loop = d.own(makeLoop({                                  // D5: ořez dt a pauza na pozadí
+    update: (dt) => { for (const p of parts.list) { p.x = (p.x + p.vx * dt * 0.2 * settings.get('speed') + 1) % 1; p.y = (p.y + p.vy * dt * 0.2 * settings.get('speed') + 1) % 1; } },
+    render: () => {
+      frames += 1;
+      ctx2d.fillStyle = '#0d0f14'; ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+      ctx2d.fillStyle = '#7cc4ff';
+      for (const p of parts.list) ctx2d.fillRect(p.x * canvas.width, p.y * canvas.height, 3, 3);
+    },
+  }));
+  loop.start();
+  d.own(keymap.on('pauza', ({ down }) => down && (loop.running ? loop.stop() : loop.start())));
+  d.own(keymap.on('rychleji', ({ down }) => down && settings.set('speed', settings.get('speed') + 0.1)));
+  d.own(keymap.on('pomaleji', ({ down }) => down && settings.set('speed', settings.get('speed') - 0.1)));
+  return { d, loop };
+}
+
+keymap.attach();
+app = startApp();
+const profile = detectProfile({ override: settings.get('quality') });  // F1
+
+const shell = mountShell({                                       // E1: standardní panel
+  manifest: { name: 'Ukázka std-shell', version: '1.0.0', author: 'Ondřej Kaplan', license: 'MIT',
+    repo: 'https://github.com/…', ai: { tools: ['Claude'], models: ['Claude Opus 5.5'], tokens: 'neznámé' },
+    stats: { build_date: new Date().toISOString().slice(0, 16), tests: 1 },
+    credits: [{ what: 'Písmo systému', author: '—', license: 'systémové' }] },
+  settings, keymap,
+  get disposer() { return app?.d; },
+  onPause: (p) => (p ? app?.loop.stop() : app?.loop.start()),
+  onQuit: () => { keymap.detach(); app.loop.stop(); },
+  onRestart: () => { keymap.attach(); app = startApp(); },
+  stats: () => ({ ...(app?.loop.stats() || {}), profil: profile.profile, schopnosti: caps.problems.join(' ') || 'v pořádku', objektů: live.objects }),
+  cycle: {
+    start: async () => { app = startApp(); },
+    stop: async () => { app?.d.disposeAll(); },
+    measure: () => ({ objects: live.objects }),
+  },
+});
+globalThis.__app = { settings, keymap, live, get frames() { return frames; }, get app() { return app; }, shell, caps, profile };
+</script>
+</body>
+</html>

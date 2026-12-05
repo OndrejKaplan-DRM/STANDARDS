@@ -1,0 +1,32 @@
+{
+  "name": "STANDARDS",
+  "id": "standards",
+  "stage": "S2",
+  "author": "Ondřej Kaplan",
+  "repo": "https://github.com/OndrejKaplan-DRM/STANDARDS",
+  "distribution": "private",
+  "ai": {
+    "tools": [
+      "Claude"
+    ],
+    "models": [
+      "Claude Opus 5.5"
+    ],
+    "tokens": "neznámé"
+  },
+  "env": {
+    "python": "3.13",
+    "node": "22",
+    "playwright": "1.63"
+  },
+  "std": {
+    "stage": "S2",
+    "std_version": "1.0.0",
+    "src_dirs": [
+      "scripts",
+      "templates"
+    ],
+    "build": "none"
+  },
+  "version": "1.0.0"
+}

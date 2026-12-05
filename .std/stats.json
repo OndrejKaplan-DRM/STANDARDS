@@ -1,0 +1,27 @@
+{
+  "name": "STANDARDS",
+  "version": "1.0.0",
+  "build_date": "2026-12-05T20:09",
+  "commit": null,
+  "commits": null,
+  "first_commit": null,
+  "last_commit": null,
+  "history_complete": true,
+  "sessions": 1,
+  "journal_entries": 20,
+  "minutes_logged": 12,
+  "tests": 2,
+  "ai": {
+    "tools": [
+      "Claude"
+    ],
+    "models": [
+      "Claude Opus 5.5"
+    ],
+    "tokens": "neznámé"
+  },
+  "author": "Ondřej Kaplan",
+  "repo": "https://github.com/OndrejKaplan-DRM/STANDARDS",
+  "license": null,
+  "note": "Údaje, které nejde zjistit (tokeny, přesný čas modelu), jsou \"neznámé\"; nic se neodhaduje."
+}

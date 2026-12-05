@@ -1,0 +1,28 @@
+{
+  "name": "Název aplikace",
+  "id": "nazev-aplikace",
+  "version": "0.1.0",
+  "stage": "S1",
+  "author": "Ondřej Kaplan",
+  "license": "MIT",
+  "repo": "https://github.com/OndrejKaplan-DRM/NazevRepa",
+  "url": "https://… (oficiální adresa vydání)",
+  "distribution": "private | free | commercial",
+  "ai": {"tools": ["Claude"], "models": ["Claude Opus 5.5"], "tokens": "neznámé"},
+  "env": {"browser": "chrome-131", "gpu_low": "Intel HD 520"},
+  "profiles": {
+    "low": {"device": "Lenovo T460: Core i5 6. gen., Intel HD 520, 8 GB RAM", "target_fps": 30, "pixel_ratio_max": 1.0},
+    "mid": {"device": "běžný notebook s Iris Xe", "target_fps": 60, "pixel_ratio_max": 1.5},
+    "high": {"device": "herní PC do 35 000 Kč, 8 GB VRAM", "target_fps": 60, "pixel_ratio_max": 2.0}
+  },
+  "budgets": {"low": {"draw_calls": 300, "tris_k": 500, "frame_p95_ms": 33}, "high": {"draw_calls": 1500, "tris_k": 3000}},
+  "std": {
+    "stage": "S1",
+    "std_version": "1.0.0",
+    "dist_committed": "",
+    "src_dirs": ["src"],
+    "dist_dirs": [],
+    "settings_schema": "src/settings.js",
+    "build": "esbuild"
+  }
+}
