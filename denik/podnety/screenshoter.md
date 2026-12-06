@@ -43,3 +43,16 @@
 - Co se stalo: chybu nástroje STANDARDS jsem nejdřív zapsala do deníku projektu jako `bug` → G3 „0/1 chyb má test“.
 - Návrh: v SKILL.md §5 věta „chyby cizích nástrojů a skillu → `std log warn`, ne `bug`“.
 - Stav: opraveno ve verzi 1.2.0 (SKILL.md §5)
+
+## 2026-12-06 · screenshoter · C1 · nápad
+- Co audit řekl: „schéma: nenalezeno“, i když všechny volby a výchozí hodnoty knihovny jsou v jednom objektu `VYCHOZI`.
+- Co je v kódu: `chk_code.py:311–313` hledá jen soubor (`std.settings_schema`, název se „settings schema“) nebo
+  `SETTINGS_SCHEMA|settingsSchema|SCHEMA = {|createSettings(`. V projektu namapováno `std.settings_schema: "screenshoter.js"`.
+- Návrh: `std.settings_schema` ve tvaru `soubor#symbol` (ověřit, že symbol v souboru je), u knihoven brát i objekt výchozích voleb.
+- Stav: otevřený
+
+## 2026-12-06 · screenshoter · B1 · nápad
+- Co audit řekl: ráčna „B1 0.34 → 0.00“ u standardu s platnou výjimkou (soubor přerostl tvrdou mez 1 500 ř.).
+- Co je v kódu: regrese je skutečná (+670 ř. ve 0.3.0); přijata vědomě (`std log dec`), rozdělení je v Otevřené projektu.
+- Návrh: ponechat (ráčna má hlídat i výjimky), jen ve výpisu označit „regrese u výjimky“, ať je vidět, že výjimka růst nekryje.
+- Stav: otevřený
