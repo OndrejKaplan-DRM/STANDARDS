@@ -8,7 +8,7 @@ import hashlib
 import os
 import re
 
-from scan import FN_START, JS_EXT, function_lengths, js_strip
+from scan import CODE_EXT, FN_START, JS_EXT, function_lengths, js_strip
 
 
 def res(values, detail=None, na=None, cap=None):
@@ -85,11 +85,17 @@ def A3(repo, ctx):
     return res({'max_file_mb': mb(big[0][0]), 'tree_mb': mb(sum(s for s, _ in big))}, det)
 
 
+PORTABLE_RE = re.compile(r'^[A-Za-z0-9._-]+$')   # přenosná sada znaků POSIX
+
+
 def A4(repo, ctx):
     files = [f for f in repo.files if not repo.in_dist(f) and not repo.is_vendor(f)]   # i nové, ještě nepřidané soubory
     if not files:
         return res({}, na='žádné soubory')
-    depth = max(len(repo.parts(f)) - 1 for f in files)
+    code = [f for f in files if repo.ext(f) in CODE_EXT]
+    data = [f for f in files if repo.ext(f) not in CODE_EXT and repo.ext(f) not in ('.md', '')]
+    dep = lambda fs: max((len(repo.parts(f)) - 1 for f in fs), default=0)
+    deepest = lambda fs: max(fs, key=lambda f: len(repo.parts(f)), default=None)
     per_dir = collections.Counter(os.path.dirname(f) for f in files)
     asset_share = collections.Counter(os.path.dirname(f) for f in files if repo.is_asset(f))
     code_w, asset_w = [], []
@@ -99,12 +105,17 @@ def A4(repo, ctx):
     asset_w.sort(reverse=True)
     # kořen = co je v repu vidět: verzované a neignorované položky bez teček (node_modules, .std, .gitignore se nepočítají)
     root = sorted({repo.parts(f)[0] for f in repo.files if not repo.parts(f)[0].startswith('.')})
-    det = [f'nejširší složka: {d} ({n})' for n, d in code_w[:2]]
+    bad_names = [f for f in repo.files if not repo.is_vendor(f) and not all(PORTABLE_RE.match(x) for x in repo.parts(f))]
+    det = [f'nejhlubší kód: {deepest(code)}' if code else 'kód: žádný',
+           f'nejhlubší data: {deepest(data)}' if data else 'data: žádná']
+    det += [f'nejširší složka: {d} ({n})' for n, d in code_w[:1]]
     if len(root) > 15:
-        det.append('kořen: ' + ', '.join(sorted(root)[:20]))
-    return res({'depth': depth, 'dir_width': code_w[0][0] if code_w else 0,
+        det.append('kořen: ' + ', '.join(root[:20]))
+    det += [f'nepřenosné jméno: {f}' for f in bad_names[:3]]
+    return res({'depth_code': dep(code), 'depth_data': dep(data),
+                'dir_width': code_w[0][0] if code_w else 0,
                 'asset_dir_width': asset_w[0][0] if asset_w else 0,
-                'root_entries': len(root), 'files': len(files)}, det)
+                'root_entries': len(root), 'files': len(files), 'nonportable_names': len(bad_names)}, det)
 
 
 JUNK_RE = re.compile(r'(^|/)(node_modules/|\.DS_Store$|Thumbs\.db$|desktop\.ini$|__pycache__/|'
@@ -127,7 +138,10 @@ def A5(repo, ctx):
     if pkg and (pkg.get('dependencies') or pkg.get('devDependencies')):
         if not any(repo.exists(x) for x in ('package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb')):
             det.append('package.json bez lockfile'); n += 1
-    return res({'junk': n}, det)
+    longest = max(repo.files, key=len, default='')
+    if len(longest) > 120:
+        det.append(f'nejdelší cesta {len(longest)} znaků: {longest}')
+    return res({'junk': n, 'max_path_len': len(longest)}, det)
 
 
 # ---------------------------------------------------------------- B: kód

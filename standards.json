@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "updated": "2026-12-05",
   "about": "Jediný zdroj pravdy pro 50 standardů. Úroveň 'tier' má 4 znaky pro etapy S0 S1 S2 S3: '-' vypnuto, 'i' jen informace, 'w' počítá se do křivky, 'G' brána (nesmí překročit tvrdou mez). Každá metrika má měkkou mez (cíl, plné splnění) a tvrdou mez (nepřijatelné); mezi nimi plnění klesá lineárně. Je-li soft > hard, platí 'víc je lépe'. Typ projektu (project.json → std.type: app | library | tool) vypíná standardy, které se ho netýkají (seznam 'types').",
   "stages": {
@@ -127,17 +127,24 @@
     },
     {
       "id": "A4",
-      "name": "Tvar stromu: hloubka, šířka, kořen",
-      "why": "Hluboké a přeplněné složky zdržují navigaci člověka i AI. Kořen s desítkami souborů skrývá, co je důležité.",
+      "name": "Tvar stromu: hloubka kódu a dat, šířka, kořen, jména",
+      "why": "Kód se čte ručně (člověk i AI): každá úroveň je krok navíc a importy ../../../ se lámou. Data generovaná programem (dlaždice, LOD) smí být hlubší, ale souřadnice patří spíš do jména souboru. Mezery a diakritika ve jménech rozbíjejí zip, skripty a macOS (NFD).",
       "check": "auto",
       "tier": "-iww",
       "effort": 2,
       "metrics": [
         {
-          "k": "depth",
-          "label": "největší hloubka složek",
-          "soft": 5,
-          "hard": 8,
+          "k": "depth_code",
+          "label": "největší hloubka souboru kódu",
+          "soft": 4,
+          "hard": 6,
+          "unit": "úrovní"
+        },
+        {
+          "k": "depth_data",
+          "label": "největší hloubka datového souboru (assety, data, generované)",
+          "soft": 8,
+          "hard": 12,
           "unit": "úrovní"
         },
         {
@@ -167,14 +174,21 @@
           "soft": 3000,
           "hard": 15000,
           "unit": "souborů"
+        },
+        {
+          "k": "nonportable_names",
+          "label": "souborů se jménem mimo A–Z a–z 0–9 . _ - (mezery, diakritika)",
+          "soft": 0,
+          "hard": 25,
+          "unit": "souborů"
         }
       ],
-      "fix": "Zprávy a analýzy z kořene do docs/; složky nad mez rozdělit podle významu (ne podle abecedy); max 2–3 úrovně pod src/."
+      "fix": "Kód: 2–3 úrovně pod src/; generovaná data: souřadnice do jména (0-0-3.webp místo 0/0/3.webp); zprávy z kořene do docs/; jména jen A–Z a–z 0–9 . _ - (bez mezer a diakritiky)."
     },
     {
       "id": "A5",
       "name": "Hygiena repa",
-      "why": "Smetí v gitu (node_modules, .DS_Store, logy, absolutní cesty k cizímu disku, chybějící lockfile) dělá build neopakovatelný a repo nečitelné.",
+      "why": "Smetí v gitu (node_modules, .DS_Store, logy, absolutní cesty k cizímu disku, chybějící lockfile) dělá build neopakovatelný a repo nečitelné. Cesta delší než 260 znaků se ve Windows nenaklonuje ani nerozbalí (Průzkumník, Git for Windows); místo klonu nebo zipu si vezme 50–70 znaků, proto mez 180 pro cestu uvnitř repa.",
       "check": "auto",
       "tier": "iwGG",
       "effort": 1,
@@ -185,9 +199,16 @@
           "soft": 0,
           "hard": 4,
           "unit": "problémů"
+        },
+        {
+          "k": "max_path_len",
+          "label": "nejdelší cesta uvnitř repa (Windows: 260 znaků i s místem klonu)",
+          "soft": 120,
+          "hard": 180,
+          "unit": "znaků"
         }
       ],
-      "fix": "std init doplní .gitignore; smetí git rm --cached; absolutní cesty nahradit relativními nebo konfigurací; npm install vytvoří lockfile."
+      "fix": "std init doplní .gitignore; smetí git rm --cached; absolutní cesty nahradit relativními nebo konfigurací; npm install vytvoří lockfile. Dlouhé cesty zkrátit: méně úrovní, kratší jména složek, souřadnice do jména souboru."
     },
     {
       "id": "B1",

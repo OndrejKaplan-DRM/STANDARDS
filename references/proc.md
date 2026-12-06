@@ -75,6 +75,14 @@ ESLint (verze 1.1): jen vestavěná pravidla, aby nebyly potřeba pluginy. Slož
 
 Souběžná sešna Screenshoter proutek provedla sama podle SKILL.md (S2 91/94/97 %), nástroj neměnila a zapsala 7 podnětů. Hlavní sešna je zpracovala: typ projektu (knihovna), 4 falešné poplachy (G4, D4 přes demo/, D5, H5), 1 chyba nástroje (attest --key) a 1 pravidlo (warn × bug). Kopie Screenshoteru s typem `library` bez výjimek: S2 0,93, zbývá jen oprávněná výjimka B1. FireLab, xEngine a SlunecniSoustava beze změny výsledku. Model „projektová sešna píše podněty, hlavní sešna ladí nástroj“ funguje.
 
+## Hloubka a délka cesty (verze 1.3, 2026-12-06)
+
+Standard pro hloubku repa neexistuje. Tvrdá mez je délka cesty ve Windows (MAX_PATH 260 znaků; Průzkumník ji nepřekročí ani
+se zapnutými dlouhými cestami, Git for Windows má `core.longpaths` ve výchozím stavu vypnuté). Místo klonu nebo zipu si
+vezme 50–70 znaků, proto mez 180 pro cestu uvnitř repa. Hloubka je náklad na čitelnost: u kódu (čte ho člověk a AI) přísně,
+u dat generovaných programem volněji. Přenosná jména podle sady znaků POSIX. Všechna auditovaná repa mají kód nejvýš ve 3
+úrovních a cesty do 69 znaků; dřívější jednotná mez 5/8 byla pro kód volná a pro dlaždice a LOD zbytečně přísná.
+
 ## Předchůdci (podobné nápady jinde)
 
 - **Fitness functions** (Ford, Parsons, Kua: Building Evolutionary Architectures, 2017): automatické architektonické zábrany. Přesně „měkké standardy s ostrými čísly“.
@@ -97,5 +105,6 @@ Ondřej založil jedno repo `OndrejKaplan-DRM/STANDARDS` (2026-12-05). Kořen re
 ## Změny skillu
 
 - 1.0.0 (2026-12-05): první verze, 50 standardů, std.py, std-core.js, std-shell.js, deník, kalibrace na 3 repech.
+- 1.3.0 (2026-12-06): hloubka kódu a dat zvlášť, délka cesty (brána A5), přenosná jména.
 - 1.2.0 (2026-12-05): typ projektu, podněty Screenshoteru (attest --key, G4, D4, D5, H5).
 - 1.1.0 (2026-12-05): ESLint, --minimal, merge=union, #dev, 6 opravených falešných poplachů, anglické README, MIT.

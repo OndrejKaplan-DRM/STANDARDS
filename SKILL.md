@@ -3,7 +3,7 @@ name: sw-standardy
 description: Standardy Ondřejových webových aplikací a her (Three.js/JS): audit 50 standardů po etapách S0–S3, „mávnutí proutkem“ (std check → opravy podle priority), panel std-shell, deník pokusů s výtahy. Při #Standards, auditu, zakládání nebo zprofesionalizování projektu.
 ---
 
-# Standardy softwaru (sw-standardy 1.2)
+# Standardy softwaru (sw-standardy 1.3)
 
 Živá verze a globální deník: **github.com/OndrejKaplan-DRM/STANDARDS** (kořen repa = kořen skillu). V nové sešně: `add_repo` (owner `OndrejKaplan-DRM`, repo `STANDARDS`, přístup push), mělký klon a pak `python3 STANDARDS/scripts/std.py …`. Uložený skill může být starší než repo: když se liší `version` v `standards.json`, platí repo. Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.
 
@@ -122,6 +122,7 @@ Zapisuj **při události** (pokus skončil, rozhodnutí, příčina chyby, neče
 - Soubory skillu jsou jen pro čtení. Deník, výjimky a atestace žijí v repu projektu.
 - Proxy v sandboxu může odmítnout git tagy: H3 stačí verze v souboru + CHANGELOG.
 - `standards.json` se v projektu neupravuje. Odchylka projektu = výjimka s datem nebo meze v `project.json` (`budgets`).
+- Hloubka sama nevadí, vadí délka cesty: Windows (Průzkumník, Git for Windows bez `core.longpaths`) neunese cestu nad 260 znaků i s místem klonu. Kód 2–3 úrovně pod `src/`; generovaná data smí hlouběji, ale souřadnice patří do jména souboru (`0-0-3.webp`). Jména jen `A–Z a–z 0–9 . _ -`.
 - Panel otevírá F10 a ⚙, ne Esc: Esc si bere prohlížeč (zámek myši, celá obrazovka). Ztráta zámku myši otevře pauzu sama.
 - V artefaktu na claude.ai projde do stránky jen `#hash`, ne `?parametry` (FireLab D-057): dev režim i přepínače proto přes `#dev` (`urlFlags()` ve std-core čte obojí).
 - Souběžné sešny zapisují do jednoho deníku: `.std/.gitattributes` s `journal.jsonl merge=union` (std init ho založí) spojí řádky při slučování bez konfliktu.
@@ -136,7 +137,7 @@ Zapisuj **při události** (pokus skončil, rozhodnutí, příčina chyby, neče
 | `scripts/scan.py`, `chk_code.py`, `chk_app.py` | inventář repa, lexer JS, kontroly A–D a E–J |
 | `scripts/journal.py`, `ops.py`, `report.py` | deník a výtahy; init, map, stats, výjimky, atestace; text a HTML report |
 | `scripts/eslint_bridge.py` | volitelné napojení na ESLint (`--eslint`) |
-| `scripts/selftest.py`, `test_shell.cjs` | samotest nástroje (53 kontrol) a panelu v Chromiu (19 kontrol) |
+| `scripts/selftest.py`, `test_shell.cjs` | samotest nástroje (57 kontrol) a panelu v Chromiu (19 kontrol) |
 | `templates/std-core.js` | nastavení se schématem, registr kláves, disposer, smyčka, profil, kontrola při startu |
 | `templates/std-shell.js`, `demo.html` | ovládací panel a ukázka zapojení |
 | `templates/*` | project.example.json, credits.json, README.md, CLAUDE.md, CHANGELOG.md |

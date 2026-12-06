@@ -2,6 +2,18 @@
 
 Formát podle Keep a Changelog, verze podle SemVer. Verze skillu = `version` v `standards.json`.
 
+## [1.3.0] – 2026-12-06
+
+Ondřejova otázka „je 12 úrovní moc a na čem to záleží“.
+
+### Změněno
+- A4: hloubka se měří zvlášť pro kód (cíl 4, mez 6) a pro data (cíl 8, mez 12) místo jednoho čísla 5/8 pro všechno.
+- A4: nová metrika nepřenosných jmen (mezery, diakritika, znaky mimo `A–Z a–z 0–9 . _ -`; cíl 0, mez 25).
+- A5 (brána od S2): nová metrika délky cesty uvnitř repa (cíl 120, mez 180 znaků) kvůli limitu 260 znaků ve Windows
+  včetně místa klonu nebo rozbaleného zipu; měří se i výstup `dist/`.
+- Kalibrace: FireLab, xEngine, SlunecniSoustava2026, Screenshoter a STANDARDS beze změny verdiktu (kód ≤ 3 úrovně,
+  nejdelší cesta 69 znaků).
+
 ## [1.2.0] – 2026-12-05
 
 Podněty první projektové sešny (Screenshoter, `denik/podnety/screenshoter.md`).

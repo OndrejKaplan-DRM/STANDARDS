@@ -36,7 +36,7 @@ denik/              cross-project journal: journal/<project>.jsonl, lessons.md, 
 ## Tests
 
 ```text
-python3 scripts/selftest.py        53 checks on planted, clean and false-positive fixtures (ESLint part skipped without npx)
+python3 scripts/selftest.py        57 checks on planted, clean and false-positive fixtures (ESLint part skipped without npx)
 node scripts/test_shell.cjs        19 checks of the control panel in headless Chromium (Playwright)
 ```
 

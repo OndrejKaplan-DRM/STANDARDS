@@ -137,6 +137,24 @@ def podnety_screenshoter():
         expect('D2 z atestace --key = splněno', R['D2']['f'] == 1.0, R['D2'])
 
 
+def hloubka_a_cesty():
+    """1.3: hloubka kódu a dat zvlášť, délka cesty (Windows 260), přenosná jména."""
+    with tempfile.TemporaryDirectory() as root:
+        write(root, 'src/a/b/c/d/e/f/hluboky.js', 'export const x = 1;\n')                # kód v hloubce 7
+        write(root, 'data/l1/l2/l3/l4/l5/l6/l7/0-0-0.webp', 'x')                          # data v hloubce 8: v pořádku
+        write(root, 'assets/' + 'velmi-dlouhy-nazev-slozky/' * 7 + 'textura.png', 'x')     # cesta přes 180 znaků
+        write(root, 'docs/Nový soubor.txt', 'x')                                           # mezera a diakritika
+        subprocess.run(['git', 'init', '-q'], cwd=root)
+        rep = json.loads(run('check', root, '--json', '--no-html', '--stage', 'S2').stdout)
+        R = {r['id']: r for r in rep['results']}
+        val = lambda i, k: next(m['value'] for m in R[i]['metrics'] if m['k'] == k)
+        expect('A4: hloubka kódu 7 je přes mez 6', val('A4', 'depth_code') == 7 and R['A4']['f'] == 0, val('A4', 'depth_code'))
+        expect('A4: data v hloubce 8 jsou v pořádku (měří se zvlášť)', val('A4', 'depth_data') == 8, val('A4', 'depth_data'))
+        expect('A4: jméno s mezerou a diakritikou je nepřenosné', val('A4', 'nonportable_names') == 1, val('A4', 'nonportable_names'))
+        expect('A5: cesta přes 180 znaků shodí bránu S2', val('A5', 'max_path_len') > 180 and 'A5' in rep['score']['gate_fail'],
+               (val('A5', 'max_path_len'), rep['score']['gate_fail']))
+
+
 def clean_project():
     """Projekt založený přes init --shell --docs nesmí mít falešné nálezy ze std souborů."""
     with tempfile.TemporaryDirectory() as root:
@@ -228,6 +246,7 @@ def main():
     fp_cases()
     eslint_case()
     podnety_screenshoter()
+    hloubka_a_cesty()
     print(f'\n{"VŠE PROŠLO" if not fails else "SELHALO: " + ", ".join(fails)}')
     return 1 if fails else 0
 
