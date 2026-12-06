@@ -23,3 +23,15 @@
 - Co je v projektu: xEngine má tři souběžné větve (svodná `main`, `sesna-a`, `sesna-b`), každá s vlastními řádky deníku, sloučené až při sloučení vlny. Přepsání z jedné větve smaže řádky ostatních.
 - Návrh: v SKILL.md a v šabloně CLAUDE.md přenášet spojením řádků bez duplicit (`awk '!s[$0]++' cíl zdroj > tmp && mv tmp cíl`), případně `std journal push <repo> <STANDARDS>`. xEngine to tak má v `CLAUDE.md` (oddíl Standardy).
 - Stav: otevřený
+
+## 2026-12-06 · xengine (xEngineMerge) · A4 · falešný poplach
+- Co audit řekl: „nejširší složka: packs/kit_lab/prefabs (343)“, `dir_width` 343 proti mezi 50 / 200 → A4 0,00.
+- Co je v kódu: `packs/kit_lab/prefabs/*.json` jsou data (prefaby xSpace generované xForge), ne kód. Mez pro datové složky (`asset_dir_width` 300 / 1000) by je pustila; JSON se ale do assetů nepočítá.
+- Návrh: JSON (a jiná data) v `packs/`, `dataset/`, `data/` počítat do `asset_dir_width`, nebo dát projektu `std.data_dirs`. V projektu výjimka A4 do 2027-06-30.
+- Stav: otevřený
+
+## 2026-12-06 · xengine (xEngineMerge) · ráčna · nápad
+- Co audit řekl: „Regrese proti základně: A4 1.00 → 0.00, F4 1.00 → 0.00“ i když oba standardy mají platnou výjimku (`.std/waivers.json`).
+- Co je v projektu: po sloučení obsahu sešny B (sady prefabů, hra 31 MB podle D-054) je zhoršení vědomé a výjimkou kryté; ráčna ho přesto hlásí jako regresi a vrací 1.
+- Návrh: standard s platnou výjimkou z ráčny vynechat (nebo hlásit zvlášť jako „kryté výjimkou“).
+- Stav: otevřený
