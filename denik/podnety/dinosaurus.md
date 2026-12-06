@@ -65,3 +65,8 @@ První proutek 2026-12-06 (sw-standardy 1.3.0, etapa S2). Repo: převzatá hra z
 - Ondřej požádal o aktualizaci skillu. Projektová sešna SKILL.md v repu nemění, proto šly úpravy jako návrh do karty skillů (uložená kopie): §3 krok 2 (tvar repa před prvním auditem), §3 měření F3 a D2 hned, §6 tři řádky adopce (archiv, podsložka, verzovaný hotový soubor), §8 sedm pastí (nic nemazat, otisky po přesunu, autor z gitu, pořadí commit → build → stats, localStorage ve výchozím parametru, srovnatelnost měření).
 - Návrh: hlavní sešna STANDARDS text převezme do `SKILL.md` v repu, aby se uložená kopie a repo nerozešly.
 - Stav: otevřený
+
+## 2026-12-06 · dinosaurus · postup · nápad (doplnění)
+- Postup „přesun + výjimka s datem + rozhodnutí s hotovým příkazem“ se osvědčil: Ondřej odebrání archivu schválil týž den jednou odpovědí („1/ ano, odeber“). Po odebrání: strom 243 → 34 MB, A3 0,77 bez výjimky, křivka 74 / 88 / 95 %, 0 nepřenosných jmen.
+- Návrh: v reportu `std check` u výjimky na bráně vypsat „co by se stalo po odstranění příčiny“ (tady velikost stromu bez `external/`), aby rozhodnutí šlo udělat z jedné věty.
+- Stav: otevřený
