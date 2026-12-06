@@ -60,3 +60,8 @@ První proutek 2026-12-06 (sw-standardy 1.3.0, etapa S2). Repo: převzatá hra z
 - Hromadné `git rm` archivu z větve prostředí sešny odmítlo jako ničivou akci a autor měl dřív pravidlo „v repu nic nemaž“.
 - Návrh: do SKILL.md §8 past: „Archiv ani originály v proutku nemaž, ani na větvi: přesuň (`git mv`), dej výjimku s datem a smazání nabídni Ondřejovi jako rozhodnutí s hotovým příkazem.“ a „po přesunu ověř otisky blobů před a po (`git ls-tree` × `git ls-files -s`)“.
 - Stav: otevřený
+
+## 2026-12-06 · dinosaurus · SKILL.md · nápad
+- Ondřej požádal o aktualizaci skillu. Projektová sešna SKILL.md v repu nemění, proto šly úpravy jako návrh do karty skillů (uložená kopie): §3 krok 2 (tvar repa před prvním auditem), §3 měření F3 a D2 hned, §6 tři řádky adopce (archiv, podsložka, verzovaný hotový soubor), §8 sedm pastí (nic nemazat, otisky po přesunu, autor z gitu, pořadí commit → build → stats, localStorage ve výchozím parametru, srovnatelnost měření).
+- Návrh: hlavní sešna STANDARDS text převezme do `SKILL.md` v repu, aby se uložená kopie a repo nerozešly.
+- Stav: otevřený
