@@ -15,6 +15,7 @@ Repo je skill `sw-standardy` (kořen repa = kořen skillu) a globální deník p
 | Jak se kontroly počítají | `scripts/chk_code.py` (A–D), `scripts/chk_app.py` (E–J), `scripts/std.py` (skóre, křivka, ráčna) |
 | Proč je to takhle, kalibrace, předchůdci | `references/proc.md` |
 | Mapa souborů | `docs/MAP.md` (generuje `std.py map`) |
+| Schválený plán další verze | `docs/PLAN_1.4_pravdivost.md` (kategorie K, rozhodnutí 2026-12-07) |
 | Deník tohoto repa | `.std/journal.jsonl`, výtah `.std/digest.md` |
 | Deníky ostatních projektů | `denik/journal/<projekt>.jsonl`, výtah `denik/global.md` |
 
