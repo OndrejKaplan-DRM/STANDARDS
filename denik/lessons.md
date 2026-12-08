@@ -33,3 +33,10 @@ Max 40 řádků. Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Lekce bez důk
 - [snímky okna z cizího systému v CI (Qt, Windows)] Platforma offscreen nemá ve Windows systémová písma: popisky vyjdou jako čtverečky a testy projdou, protože na písmenech nezávisí. Snímky k posouzení vzhledu dělat ve skutečném okně a obrazovku serveru nejdřív zvednout (`Set-DisplayResolution -Width 1920 -Height 1080 -Force`); na snímku z cílového systému se ukáže i to, co vývojové písmo skryje (váha písma 600 se se Segoe UI nevykreslila tučně). (PDF-boy běhy 48032563691 → 48033746118 → 48034275020, 2026-12-08)
 - [testy úklidu, které počítají objekty v celém procesu] Nesmí čekat nulu ani pevný výchozí počet: po dřívějších testech okna zůstávají v procesu objekty zavřených oken a odložená smazání se provedou až během testu (43 záložek před testem, 32 po zahřátí). Podmínka má znít „měřené cykly nic nepřidají“; jinak test spadne jen proto, že běžel v jiném pořadí. (PDF-boy `tests/test_cycle.py`: náhled 48032563691 spadl s (32, 64), stejně v Linuxu při stejném pořadí, 2026-12-08)
 
+- **Převod nastavení musí vrátit všechno, co ovlivňuje viditelnost ovládání, ne jen to, co se v té verzi měnilo.** PDF-boy 0.3.0
+  vracel vzhled, F-klávesy a panel, ale ne „zobrazit horní lištu“; Ondřej ji měl ze starší verze vypnutou, a protože jediná cesta
+  k nabídkám (☰) byla v té liště, nenašel ani Uložit, ani O aplikaci. Snímky z CI to neukázaly, startují s čistým nastavením.
+  Rozsah: všechny aplikace s uloženým nastavením. Důkaz: PDF-boy `tests/test_reach.py`, deník 2026-12-08 15:00.
+- **Rozbitou textovou vrstvu skenu měřit po řádcích, ne průměrem slov přes stránku.** Sken bývá rozbitý místy (šikmý okraj,
+  zvlněný papír); na skutečném skenu vyšlo 6,5 % rozbitých slov (nerozliší od čistého), ale 16 % rozbitých řádků (čistý 0 %).
+  Rozsah: OCR a kontrola kvality textu. Důkaz: PDF-boy `tests/test_ocr_layer.py`, deník 2026-12-08 15:16.
