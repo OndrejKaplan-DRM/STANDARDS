@@ -40,3 +40,4 @@ Max 40 řádků. Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Lekce bez důk
 - **Rozbitou textovou vrstvu skenu měřit po řádcích, ne průměrem slov přes stránku.** Sken bývá rozbitý místy (šikmý okraj,
   zvlněný papír); na skutečném skenu vyšlo 6,5 % rozbitých slov (nerozliší od čistého), ale 16 % rozbitých řádků (čistý 0 %).
   Rozsah: OCR a kontrola kvality textu. Důkaz: PDF-boy `tests/test_ocr_layer.py`, deník 2026-12-08 15:12.
+- [měření přesnosti (OCR, převody, rozpoznávání)] Měřicí kód má vlastní chyby a před laděním se musí ověřit na případu, který člověk zkontroluje: krátké položky pravdy („1“, „12“ v buňkách) se při párování po podřetězcích našly uvnitř delších slov a měření hlásilo 70 chyb na stránce, která byla správně. (OCR-boy, tabulky 91,9 → 99,9 % beze změny rozpoznávání, deník ocr 2026-12-08)
