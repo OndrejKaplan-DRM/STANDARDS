@@ -39,4 +39,4 @@ Max 40 řádků. Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Lekce bez důk
   Rozsah: všechny aplikace s uloženým nastavením. Důkaz: PDF-boy `tests/test_reach.py`, deník 2026-12-08 15:00.
 - **Rozbitou textovou vrstvu skenu měřit po řádcích, ne průměrem slov přes stránku.** Sken bývá rozbitý místy (šikmý okraj,
   zvlněný papír); na skutečném skenu vyšlo 6,5 % rozbitých slov (nerozliší od čistého), ale 16 % rozbitých řádků (čistý 0 %).
-  Rozsah: OCR a kontrola kvality textu. Důkaz: PDF-boy `tests/test_ocr_layer.py`, deník 2026-12-08 15:16.
+  Rozsah: OCR a kontrola kvality textu. Důkaz: PDF-boy `tests/test_ocr_layer.py`, deník 2026-12-08 15:12.
