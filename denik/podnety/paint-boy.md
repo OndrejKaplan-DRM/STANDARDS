@@ -12,3 +12,8 @@
 3. **Typ desktop.** Typ `tool` sedí jen napůl: Paint-Boy je okenní aplikace (klávesy E2 a panel E1 by dávaly smysl, WebGL a smyčka ne).
    Návrh: typ `desktop` = `app` bez WebGL/F5/D4 a s kontrolou rozpočtu startu z `project.json` → `budgets.start_ms`.
 4. **`denik/lessons.md` má víc než 40 řádků** (44 před tímto zápisem). Hlavní sešna STANDARDS by je měla zhustit.
+
+## 2026-12-09 – 0.2.0
+- G1 dál výjimkou (testy v C#); katalog by mohl uznat `tests/*.cs` s vlastním spouštěčem nebo `python build.py --test` z `project.json` (`std.test_cmd`).
+- Nápad na kontrolu: projekt s `CompositingQuality.HighQuality` a testy přesných barev v CI jen na Linuxu → varování (gama ve Windows GDI+).
+
