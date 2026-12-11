@@ -17,3 +17,14 @@
 - G1 dál výjimkou (testy v C#); katalog by mohl uznat `tests/*.cs` s vlastním spouštěčem nebo `python build.py --test` z `project.json` (`std.test_cmd`).
 - Nápad na kontrolu: projekt s `CompositingQuality.HighQuality` a testy přesných barev v CI jen na Linuxu → varování (gama ve Windows GDI+).
 
+## 2026-12-11 – 0.9.0 (celková kontrola a podrobné zkoušky)
+1. **I5 nevidí kontrolní součty, které vznikají při sestavení.** `chk_app.py` → `I5` hledá `sha256sums|.sha256|BUILD.json` jen mezi soubory repa.
+   Paint-Boy `dist/SHA256SUMS` vyrábí `build.py`, CI ho kopíruje do `ci-results` a SHA-256 zipu píše do popisu vydání; `dist/` se neverzuje (A1).
+   Audit pro S2 proto hlásí `dist_integrity=0`, i když se součet s vydáním zveřejňuje. Návrh: uznat `project.json` → `std.dist_integrity: "kde"`,
+   nebo hledat zápis SHA-256 v sestavovacím skriptu a ve workflow.
+2. **`std log` zkrátí text na 200 znaků bez upozornění** (`journal.py`, `what[:200]`): věta v deníku skončila v půlce slova a přišlo se na to až
+   při psaní předávky. Návrh: vypsat varování („zkráceno, zbytek patří do --why“), nebo delší text odmítnout.
+3. **Tři vzory zkoušek pro typ desktop** (až bude): a) každý nástroj × varianta s porovnáním pixelů po Zpět, b) jeden šev pro modální okna,
+   c) dlouhý běh s počítáním objektů systému i vlastních seznamů. V této sešně našly 5 z 11 chyb; lekce jsou v `denik/lessons.md`.
+   D2 je v projektu atestované z téže zkoušky (`cycle_growth_pct` 0,7).
+4. **`denik/lessons.md` má 76 řádků** (mez 40; podnět z 2026-12-09 trvá).
