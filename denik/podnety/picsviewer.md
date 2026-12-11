@@ -40,3 +40,11 @@ První proutek na desktopové aplikaci v Pythonu (ne JS/Three.js). 2026-12-07, s
 - `std map` u Pythonu nebere účel z docstringu modulu (`"""…"""` na 1. řádku) – v MAP.md je u všech `.py` „—“.
 - Atestace D2 v desktopu: RSS celého procesu za 10 cyklů okna (0,94 %) + test haldy Pythonu v KB na cyklus; procento
   z haldy Pythonu je zavádějící (malý základ ~150 KB), lepší je sklon v KB/cyklus.
+
+## 2026-12-11 (sešna 3, verze 1.2.0)
+
+- `denik/lessons.md` má 67 řádků při deklarovaném maximu 40; projektová sešna ho jen doplnila o jednu lekci, sloučení
+  podobných lekcí (PyInstaller ×2, CI Windows ×2, deník) patří hlavní sešně.
+- Nápad na kontrolu (kategorie E, aplikace s registrem kláves): hledat v kódu okna zkratky zadané mimo registr
+  (`setShortcut(` / `QKeySequence(` mimo modul registru) a hlásit je jako neevidované – viz nová lekce o Ctrl+1…9.
+
