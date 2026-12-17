@@ -35,3 +35,9 @@
 - Co je v projektu: po sloučení obsahu sešny B (sady prefabů, hra 31 MB podle D-054) je zhoršení vědomé a výjimkou kryté; ráčna ho přesto hlásí jako regresi a vrací 1.
 - Návrh: standard s platnou výjimkou z ráčny vynechat (nebo hlásit zvlášť jako „kryté výjimkou“).
 - Stav: otevřený
+
+## 2026-12-18 · xengine (xEngineMerge) · J1 · nápad
+- Co audit řekl: „55 záznamů, neplatných 1“ → J1 0,50 a regrese v ráčně; který řádek a proč, neřekl.
+- Co je v projektu: ručně psaný záznam s druhem `cost`. CLAUDE.md projektu (podle SKILL.md §5) vyjmenovává „nečekanou cenu“ jako událost do deníku, ale `KINDS` takový druh nemá, takže sešna sáhla po vlastním slově.
+- Návrh: (a) v hlášení J1 uvést číslo řádku a důvod z `journal.validate`; (b) buď druh `cost`, nebo v SKILL.md §5 a šabloně CLAUDE.md napsat, že nečekaná cena je `warn` (případně `note`).
+- Stav: otevřený
