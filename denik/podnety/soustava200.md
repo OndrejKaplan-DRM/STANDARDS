@@ -10,3 +10,5 @@
   `awk '!s[$(0)]++'` (v awk stejný význam, ověřeno: vypíše a b c; zda ho systém skillů nechá být, neověřeno), nebo příkaz
   `std journal-merge`. CLAUDE.md projektů, které příkaz opisují, se to netýká.
 - 2026-12-22: k podnětu `--at` ze 17. 12. znovu: 12 záznamů P16 dopsaných zpětně ve 23:06 za události 21:52–23:00.
+- 2026-12-23: k podnětu `$0` ze 22. 12.: synchronizovaný skill sw-standardy od 22. 12. 23:31 ukazuje `awk '!s[$(0)]++'` (opraveno),
+  ale `SKILL.md` v tomto repu má v §5 starší znění „zkopíruj `.std/journal.jsonl`“ bez `awk` – skill v účtu a repo se rozcházejí.
