@@ -1,0 +1,49 @@
+# Podněty z projektu Dinferno (repo Strategie)
+
+## 2026-12-22 · dinferno · F4 · falešný poplach
+- Co audit řekl: `dist_mb=714.8, dist_files=1811`, vstup `out/Dinferno.html`.
+- Co je v kódu: projekt má `std.dist_dirs: ["dist"]`, složka `out/` je v `.gitignore` a drží zkušební sestavení, snímky a protokoly.
+  `scan.py:37` ale vlastní seznam jen přidá k výchozím jménům (`DIST_DIRS | extra_dist`), takže `out` platí vždy.
+- Návrh: když projekt `dist_dirs` uvede, použít jen je.
+- Stav: otevřený
+
+## 2026-12-22 · dinferno · F5 · falešný poplach
+- Co audit řekl: `adaptive=0`.
+- Co je v kódu: `src/game/quality.js` měří snímky i čas karty a mění rozlišení v 7 stupních, pak ubírá stíny a částice. Slova, která
+  kontrola hledá (`dynamicRes`, `resolutionScale`…), v české verzi nejsou.
+- Návrh: přijmout i čtení času snímku spojené se změnou velikosti cíle (`setSize`, `meritko`, `rozliseni`), nebo atestaci.
+- Stav: otevřený
+
+## 2026-12-22 · dinferno · E1, E4 · falešný poplach
+- Co audit řekl: „chybí: hudba a efekty zvlášť“, „obnovení: ne“.
+- Co je v kódu: schéma `src/core/settings.js` má zvlášť `hlasitost`, `hudba`, `zvuky`, `hlasy`; metoda `reset()` vrací výchozí a volá ji
+  tlačítko v `src/ui/menu_nastaveni.js:42`.
+- Návrh: E1 uznat dvě položky typu `range` v sekci zvuku (`hudba|music` a `zvuky|efekty|sfx`), E4 uznat `reset()` v souboru, který je
+  uvedený jako `std.settings_schema`.
+- Stav: otevřený
+
+## 2026-12-22 · dinferno · std map · chybějící kontrola
+- `docs/MAP.md` bere účel souboru z prvního komentáře `//` nebo `#`. Skripty Pythonu, které začínají dokumentačním řetězcem `"""…"""`, mají
+  sloupec účelu prázdný.
+- Návrh: u `.py` číst i první dokumentační řetězec.
+- Stav: otevřený
+
+## 2026-12-22 · dinferno · B1 · nápad
+- Styly jdou rozdělit bez rizika: soubor rozřezat podle oddílů, spojit importem v daném pořadí a porovnat text po odstranění mezer a
+  komentářů (shoda = nic se nezměnilo). U simulace stejně dobře funguje shoda dvou celých partií se stejným semínkem před a po.
+- Stav: námět do `references/antipatterny.md`
+
+## 2026-12-22 · dinferno · J1 · chybějící kontrola
+- Co se stalo: deník měl 28 platných záznamů a J1 i J2 svítily zeleně, jenže záznamy vznikly ve čtyřech dávkách zpětně. Mezi 17:55 a 22:15
+  nebylo nic, i když v tu dobu přibylo sedm commitů. Všiml si Ondřej, ne audit.
+- Návrh: nová měkká míra `journal_gap_min`: nejdelší doba mezi dvěma záznamy, uvnitř které jsou commity do zdrojáků (z `git log`), cíl 90,
+  mez 240 minut. Zpětné záznamy se štítkem `zpetne` mezeru nezavírají.
+- Hotová obdoba v projektu: `tools/denik.mjs` (30 řádků, bez závislostí) v `npm test`, spadne, když se kód mění a deník mlčí přes 90 minut.
+- Stav: otevřený
+
+## 2026-12-22 · dinferno · E2 · falešný poplach a námět
+- Registr v češtině (`src/ui/ovladani.js`) audit pozná podle jména, ale jen když soubor sám obsahuje `code ===` nebo `case 'KeyX'`. Tabulka
+  s `kody: ['KeyB']` a `Map` se jako registr nepočítá.
+- Námět do antipatternů: nápověda k ovládání psaná zvlášť od obsluhy se rozejde. Tady klávesa G volala metodu, která neexistovala, a v
+  nápovědě chyběla; společná tabulka a zkouška to našly hned.
+- Stav: otevřený
