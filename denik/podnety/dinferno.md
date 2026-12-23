@@ -47,3 +47,10 @@
 - Námět do antipatternů: nápověda k ovládání psaná zvlášť od obsluhy se rozejde. Tady klávesa G volala metodu, která neexistovala, a v
   nápovědě chyběla; společná tabulka a zkouška to našly hned.
 - Stav: otevřený
+
+## 2026-12-23 · dinferno · ráčna · výjimka s datem ji nezastaví
+- Co se stalo: archiv původních modelů (`assets/mod_puvodni`, záměr na přání Ondřeje) shodil A2 z 1,00 na 0,00. Výjimka s důvodem a datem do
+  2027-03-31 v `.std/waivers.json` platí a zpráva ji u A2 ukazuje, `std check --ratchet` ale dál hlásí regresi a vrací 1.
+- Důsledek: před `std accept` nejde poznat, jestli ráčna hlásí jen vyjmutý standard, nebo i novou chybu.
+- Návrh: v `ratchet()` přeskočit standardy s platnou výjimkou, nebo je vypsat zvlášť („vyjmuto do …“) a návratový kód neměnit.
+- Stav: otevřený
