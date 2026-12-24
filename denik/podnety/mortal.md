@@ -17,3 +17,19 @@
   `src/std/std-shell.js`, která se od šablony rozchází (další aktualizace šablony se musí přenášet ručně).
 - Návrh: texty šablony do jednoho slovníku `STR = { cs: {…}, en: {…} }` a volba `mountShell({ lang: 'en' })`
   (výchozí `cs`), samotest panelu v obou jazycích.
+
+## 2026-12-24 · mortal · std session · nápad
+- Co se stalo: sešna 2026-12-11/12 se zapsala do deníku až na konci (`session start` a `end` po sobě), výtah pak
+  hlásí „Sešna trvala 0 min“ a časy pokusů jsou všechny z jedné minuty.
+- Návrh: `std session start --at 2026-12-11T02:35` (zpětný začátek) a `std log … --at <čas>` pro zápis po události;
+  výtah by pak nesl skutečnou délku a pořadí.
+
+## 2026-12-24 · mortal · F4 a A4 · nápad
+- Co audit řekl: F4 0,63 → 0,53 a A4 šířka složky 414 (hlášky hlasatele) po přidání obsahu, o který Ondřej požádal
+  (12 arén, 63 zvuků, 54 hlášek); kód se nezměnil.
+- Návrh: rozlišit obsah a kód (`std.content_dirs` nebo zvlášť rozpočet „obsah“), jinak každá nová aréna vypadá jako
+  regrese ráčny a končí jen zápisem `warn` + `accept`.
+
+## 2026-12-24 · mortal · G3 · připomínka
+- Stále 4 ze 17 chyb s `--ref` na zdroj továrny (mh.py, render.py, movelib.py, arena_vysehrad.py): viz podnět
+  2026-12-09 (`--guard <test>`). V MORTALu zatím TODO: testy továren v Pythonu bez Blenderu.
