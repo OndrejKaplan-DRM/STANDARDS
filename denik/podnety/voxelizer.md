@@ -26,3 +26,18 @@
   - [Web Worker v sandboxovaném náhledu] Když blob: workery zakáže CSP náhledu, kód workeru jde spustit z `data:text/javascript;base64,…`; o použitelnosti rozhodnout ping/pong s časovým limitem, ne jen výjimkou konstruktoru. Důkaz: Voxelizer t13 (varianty blob zakázán / žádné workery / mlčící workery).
   - [procedurální zvuk] Hlasy jako čisté funkce `fn(ctx, out, t, v, R)` dovolí stejný kód testovat v Node přes `node-web-audio-api` (OfflineAudioContext): NaN, ořez, dominantní kmitočet v pásmu druhu. Důkaz: Voxelizer t18 (15 hlasů × 2 semínka).
 - Stav: otevřený
+
+## 2026-12-24 · voxelizer · std log / G3 · drobnost
+- Co se stalo: G3 počítá chybu jako hlídanou testem, když `ref` nebo `test` obsahuje „test“ (`scripts/chk_app.py`), ale `std log` volbu `--test` nemá. Opravu dodatečného odkazu jsem dělala úpravou řádku v `.std/journal.jsonl` (2026-12-18, chyba „zvířata kroužila u schodů hrubého LOD“), jak radí SKILL.md.
+- Návrh: `std log bug … --test test/t7.mjs` (zapíše pole `test`), a v nápovědě u `bug` jedna věta „bez --ref/--test na test shodí G3“.
+- Stav: otevřený
+
+## 2026-12-24 · voxelizer · B / C · chybějící kontrola
+- Co je v kódu: doháněcí pohyb a časovače po snímcích, ne podle `dt`: `src/game/hunt_leaders.js:212` `b.t += 1 / 60` (bublina hesla při 20 snímcích/s visí 3× déle). Lekce Soustavy 200 z 2026-12-24 popisuje stejnou chybu (`x += (cíl − x) · k`).
+- Návrh: heuristika „čas po snímcích“: přičtení konstanty `1 / 60`, `1/30`, `0.016` k proměnné času, a `+= (a − b) * k` bez `dt` v témže výrazu; výjimka pro fixní krok simulace (proměnná `FIXED_DT`).
+- Stav: otevřený
+
+## 2026-12-24 · voxelizer · A · chybějící kontrola
+- Co je v kódu: velmi dlouhé řádky – nad 160 znaků má `src/game/hunt.js` 35 řádků, `hunt_arena.js` 25 (nejdelší 693 znaků), `hunt_leaders.js` 34, `animals.js` 60, `worldmode.js` 40. B1/B2 měří řádky souborů a funkcí, takže hustý kód vychází lépe než čitelný; AI čtenář přitom výpisy ořezává.
+- Návrh: metrika „podíl řádků nad 160 znaků“ (měkká mez 1 %, tvrdá 5 %) u kódu mimo `dist/` a vygenerované soubory; počítat ji i v B2 jako znaky/80 místo řádků.
+- Stav: otevřený
