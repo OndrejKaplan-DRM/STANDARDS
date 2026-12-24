@@ -4,3 +4,6 @@
 {"t":"2026-12-24T12:05:58","p":"boy-usecases","s":"2026-12-24-p-ipojen-ke-standards-ko","k":"note","x":"žádný nástroj sady Boy ještě paklem neprošel; U1–U8 otevřené","revisit":"první měření OCR-boy na U1, U3, U8","min":0}
 {"t":"2026-12-24T12:06:12","p":"boy-usecases","s":"2026-12-24-p-ipojen-ke-standards-ko","k":"warn","x":"G2 hlásí chybějící build, i když pakl vyrábí tools/generuj.py","why":"kontrola zná jen build.* a Makefile a nečte std.build z project.json; podnět ve STANDARDS","min":0}
 {"t":"2026-12-24T12:06:13","p":"boy-usecases","s":"2026-12-24-p-ipojen-ke-standards-ko","k":"sess","x":"konec: repo připojeno ke STANDARDS (S1), kontrola paklu, nález veřejné viditelnosti","min":0,"why":"trvání 1 min"}
+{"t":"2026-12-24T21:31:17","p":"boy-usecases","s":"2026-12-24-zapis-prvniho-mereni-ocr","k":"sess","x":"start: zapis prvniho mereni OCR-boye","min":0}
+{"t":"2026-12-24T21:31:17","p":"boy-usecases","s":"2026-12-24-zapis-prvniho-mereni-ocr","k":"note","x":"první měření paklu: OCR-boy 0.8.0 na U1, U3, U8 a celku","why":"výsledky v USECASES_LOG.md; nejslabší U2","min":0}
+{"t":"2026-12-24T21:31:17","p":"boy-usecases","s":"2026-12-24-zapis-prvniho-mereni-ocr","k":"sess","x":"konec: první měření OCR-boye nad paklem zapsáno","min":0,"why":"trvání 0 min"}
