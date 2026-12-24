@@ -111,3 +111,6 @@
 {"t":"2026-12-11T07:19:03","p":"ocr","s":"2026-12-11-krok-2a-formulare-rukopi","k":"dec","x":"smlouva 1 pro PDF-boy s ramecky v bodech zdroje a stopami proc","why":"PDF-boy vola OCR-boy v rychlem profilu","min":0}
 {"t":"2026-12-11T07:19:03","p":"ocr","s":"2026-12-11-krok-2a-formulare-rukopi","k":"win","x":"rozbor ztracenych znaku po stranach nasel podtisk polykany razitkem","why":"jedna strana ztratila 373 znaku","min":0}
 {"t":"2026-12-11T07:20:00","p":"ocr","s":"2026-12-11-krok-2a-formulare-rukopi","k":"sess","x":"konec: 0.7.0: ochranny podtisk a rukopis ve formularich, svedci v dokumentu, kontext padu, smlouva 1 pro PDF-boy; ticha 2,583 -> 2,207 %","min":0,"why":"trvání 318 min"}
+{"t":"2026-12-24T12:06:33","p":"ocr","s":"2026-12-24-uzav-en-projektu-kontrol","k":"sess","x":"start: uzavření projektu: kontrola stavu a navázání","min":0}
+{"t":"2026-12-24T12:06:34","p":"ocr","s":"2026-12-24-uzav-en-projektu-kontrol","k":"warn","x":"modely z huggingface se v sandboxu nestáhnou: přesměrování na us.aws.cdn.hf.co vrací 403","why":"povolený je jen huggingface.co; obejití přes vydání prubezne v CLAUDE.md","tags":["prostredi"],"min":0}
+{"t":"2026-12-24T12:06:35","p":"ocr","s":"2026-12-24-uzav-en-projektu-kontrol","k":"sess","x":"konec: kontrola stavu, doplněno Kde začít příště","min":0,"why":"trvání 0 min"}
