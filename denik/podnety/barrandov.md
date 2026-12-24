@@ -38,3 +38,26 @@ První proutek 2026-12-22 (sw-standardy 1.3.0, etapa S2). Repo: simulace sídli�
 ## 2026-12-22 · barrandov · G3 · nápad
 - Test, který hlídá opravenou chybu, bývá i jinde než v `test/` (tady `tools/uzly/kontrola.py`, pravidla světa). G3 ho uzná, jen když je v `ref` slovo „test“. V projektu vyřešeno společným `test/svet.py`; do popisu standardu by stálo za to napsat, že se počítá odkaz na jakoukoli zkoušku spustitelnou jedním příkazem.
 - Stav: otevřený
+
+## 2026-12-24 · barrandov · E2 · falešný poplach
+- Co audit řekl: „registr: není; klávesy mimo registr: shell/main.cjs, src/ui.js“, `reserved_keys=2`.
+- Co je v kódu: `src/klavesy.js` je jediný seznam kláves pro obsluhu, nápovědu i popisky tlačítek. `REGISTRY_RE` zná `keymap|keys|bindings|ovladani|controls|input`, české `klavesy` ne. F11 obsluhuje jen okno programu pro Windows (tam prohlížeč není) a podruhé je v textu nápovědy; `e.key === 'Enter'` v `ui.js` je potvrzení vyhledávacího pole.
+- Návrh: přidat do vzoru `klavesy`, `klaves\w*`; rezervované klávesy nepočítat v souborech s `BrowserWindow` ani uvnitř `<kbd>`; klávesy uvnitř `input.onkeydown` nebrat jako roztroušené.
+- Stav: otevřený
+
+## 2026-12-24 · barrandov · F5 · falešný poplach
+- Co audit řekl: `adaptive=0`.
+- Co je v kódu: `src/start.js:28` zmenšuje a zvětšuje `app.scale` podle doby snímku (volba „Rozlišení podle výkonu“ v nastavení), `src/main.js:52` ho násobí do `setPixelRatio(d)`. Vzor hledá `scale` přímo uvnitř závorky volání.
+- Návrh: uznat i proměnnou, jejíž přiřazení na stejném řádku nebo o pár řádků výš obsahuje `scale`.
+- Stav: otevřený
+
+## 2026-12-24 · barrandov · C2 · zčásti falešný poplach
+- Co audit řekl: `pi_literals=19`, sdílené literály 1.45 a 1.55 ve více souborech.
+- Co je v kódu: výskyty `6.28…` byly oprávněný nález, opravené na `2 * Math.PI` (C2 0,00 → 0,67). 1,45 a 1,55 jsou ale náhodné shody (výška okna, mez poměru stran, šířka vozu), ne jedna hodnota na více místech.
+- Návrh: shodu literálu počítat, jen když je stejné i jméno proměnné nebo klíče.
+- Stav: otevřený
+
+## 2026-12-24 · barrandov · `std map` · chybějící podpora
+- Co se stalo: v `docs/MAP.md` má 191 z 300 souborů místo účelu „—“. Všechny jsou v Pythonu a popis mají na prvním řádku jako docstring (`"""Střešní okna a sluneční panely…`); `_purpose` v `scripts/ops.py:103` zná jen komentáře `//`, `/*`, `#`, `<!--`.
+- Návrh: na prvních osmi řádcích uznat i `"""text` a `'''text` (u `.py`).
+- Stav: otevřený
