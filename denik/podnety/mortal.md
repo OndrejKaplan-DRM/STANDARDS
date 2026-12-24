@@ -26,7 +26,7 @@
 
 ## 2026-12-24 · mortal · F4 a A4 · nápad
 - Co audit řekl: F4 0,63 → 0,53 a A4 šířka složky 414 (hlášky hlasatele) po přidání obsahu, o který Ondřej požádal
-  (12 arén, 63 zvuků, 54 hlášek); kód se nezměnil.
+  (12 arén, 63 zvuků prostředí, 27 hlášek ve dvou hlasech = 54 souborů); kód se nezměnil.
 - Návrh: rozlišit obsah a kód (`std.content_dirs` nebo zvlášť rozpočet „obsah“), jinak každá nová aréna vypadá jako
   regrese ráčny a končí jen zápisem `warn` + `accept`.
 
