@@ -61,3 +61,8 @@ První proutek 2026-12-22 (sw-standardy 1.3.0, etapa S2). Repo: simulace sídli�
 - Co se stalo: v `docs/MAP.md` má 191 z 300 souborů místo účelu „—“. Všechny jsou v Pythonu a popis mají na prvním řádku jako docstring (`"""Střešní okna a sluneční panely…`); `_purpose` v `scripts/ops.py:103` zná jen komentáře `//`, `/*`, `#`, `<!--`.
 - Návrh: na prvních osmi řádcích uznat i `"""text` a `'''text` (u `.py`).
 - Stav: otevřený
+
+## 2026-12-25 · barrandov · K1 (neznámá jména modulu) · falešný poplach
+- Co se stalo: `src/traffic.js` má `import * as A from './assets.js'` a uvnitř metody místní `const A = this.lanes[…]`; kontrola hlásí „A.b neexistuje“, „A.length neexistuje“ (2×).
+- Návrh: než se jméno hlásí, ověřit, že není zastíněné místní deklarací (`const|let|var A`, parametr funkce) ve stejném bloku.
+- Stav: otevřený
