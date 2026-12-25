@@ -66,3 +66,9 @@ První proutek 2026-12-22 (sw-standardy 1.3.0, etapa S2). Repo: simulace sídli�
 - Co se stalo: `src/traffic.js` má `import * as A from './assets.js'` a uvnitř metody místní `const A = this.lanes[…]`; kontrola hlásí „A.b neexistuje“, „A.length neexistuje“ (2×).
 - Návrh: než se jméno hlásí, ověřit, že není zastíněné místní deklarací (`const|let|var A`, parametr funkce) ve stejném bloku.
 - Stav: otevřený
+
+## 2026-12-25 · barrandov · `std` · nápad: rozbor deníku jedním příkazem
+- Co chybí: `std digest` sčítá témata a minuty, ale neukáže podíl záznamů v dávkách (4 a víc v jedné minutě), chyby bez zkoušky podle druhu příčiny a zralé návraty (`revisit`, jehož podmínka už nastala). Ručně to trvalo 15 minut nad 372 záznamy.
+- Návrh: `std analyze [repo]` → podíl dávek po dnech, rodiny příčin podle klíčových slov v poli `why` (podklad, snímek, vrstvy, pořadí kroků, číslo od oka, přesnost čísel, sdílený přepínač), zralé návraty a seznam `ref`, které neexistují.
+- Doklad: Barrandov 25. 12. 2026: dávky 160 z 372, jeden zapomenutý návrat (636, −195), sedm odkazů `ref` vede na větu místo na soubor.
+- Stav: otevřený
