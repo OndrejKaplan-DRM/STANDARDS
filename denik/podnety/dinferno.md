@@ -54,3 +54,5 @@
 - Důsledek: před `std accept` nejde poznat, jestli ráčna hlásí jen vyjmutý standard, nebo i novou chybu.
 - Návrh: v `ratchet()` přeskočit standardy s platnou výjimkou, nebo je vypsat zvlášť („vyjmuto do …“) a návratový kód neměnit.
 - Stav: otevřený
+- 2026-12-25 K1: balíček `praat-parselmouth` se importuje jako `parselmouth`, kontrola ho i s requirements.txt hlásila jako chybějící. Přidat k aliasům (cv2, PIL, skimage…).
+- 2026-12-25 K1 dobře našla 125 pevných cest do /home/claude v měřicích skriptech; na jiném stroji by žádný neběžel.
