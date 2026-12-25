@@ -12,3 +12,6 @@
 - 2026-12-22: k podnětu `--at` ze 17. 12. znovu: 12 záznamů P16 dopsaných zpětně ve 23:06 za události 21:52–23:00.
 - 2026-12-23: k podnětu `$0` ze 22. 12.: synchronizovaný skill sw-standardy od 22. 12. 23:31 ukazuje `awk '!s[$(0)]++'` (opraveno),
   ale `SKILL.md` v tomto repu má v §5 starší znění „zkopíruj `.std/journal.jsonl`“ bez `awk` – skill v účtu a repo se rozcházejí.
+- 2026-12-25: rozbor deníku projektu (361 záznamů, 91 chyb) ukázal dvě věci, které by mohl hlásit `std digest` sám: podíl záznamů, které vznikly
+  po třech a víc v téže minutě (dnes 63 %, 17. 12. 94 % – zápis po kroku, ne při události), a podíl chyb, u kterých není poznat, kdo je našel
+  (77 z 91). Návrh: pole `--by zkouska|oko|uzivatel` u `std log bug`; pak jde spočítat, které kontroly se vyplácejí.
