@@ -207,12 +207,12 @@ export function mountShell(opts = {}) {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
         else await document.documentElement.requestFullscreen();
-      } catch (err) { console.warn('[std] celá obrazovka odmítnuta', err); }
+      } catch (err) { /* aplikace běží dál v okně */ console.warn('[std] celá obrazovka odmítnuta', err); }
       if (ov) render();
     },
     dev(on = true) {
       devMode = on;
-      try { on ? localStorage.setItem('std.dev', '1') : localStorage.removeItem('std.dev'); } catch { /* */ }
+      try { on ? localStorage.setItem('std.dev', '1') : localStorage.removeItem('std.dev'); } catch { /* bez úložiště platí do zavření */ }
       if (!on) hideMeter();
       if (ov) render();
       return devMode;
@@ -220,9 +220,9 @@ export function mountShell(opts = {}) {
     /** Konec: aplikace zastaví smyčku, disposer uvolní vše, zobrazí se obrazovka konce. Stránka se zavřít nedá. */
     async quit() {
       close();
-      try { await onQuit?.(); } catch (err) { console.warn('[std] onQuit selhal', err); }
+      try { await onQuit?.(); } catch (err) { /* chyba aplikace nesmí zastavit konec */ console.warn('[std] onQuit selhal', err); }
       const freed = appDisposer()?.disposeAll?.() ?? 0;
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* už není co opouštět */ });
       const end = h('div', { class: 'std-end', role: 'alert' },
         h('div', { style: 'font-size:22px' }, `${manifest.name || 'Aplikace'} je ukončená.`),
         h('div', { style: 'color:#aaa' }, `Uvolněno prostředků: ${freed}. Kartu můžeš zavřít.`),

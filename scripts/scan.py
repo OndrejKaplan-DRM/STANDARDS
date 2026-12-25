@@ -1,6 +1,6 @@
 """Inventář repa a pomocné funkce pro analýzu kódu (jen standardní knihovna).
 
-Repo = projekt, který se auditujе. Soubory bere z gitu (verzované + neignorované
+Repo = projekt, který se audituje. Soubory bere z gitu (verzované + neignorované
 nové), jinak prochází disk. Čte jen text; nic nespouští.
 """
 import json
@@ -9,15 +9,19 @@ import re
 import subprocess
 
 CODE_EXT = {'.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.py', '.glsl', '.vert',
-            '.frag', '.wgsl', '.css', '.html', '.htm', '.sh'}
+            '.frag', '.wgsl', '.css', '.html', '.htm', '.sh', '.cs'}
 JS_EXT = {'.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx'}
+PY_EXT = {'.py'}
+CS_EXT = {'.cs'}
 ASSET_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.ktx2', '.basis', '.hdr', '.exr',
              '.glb', '.gltf', '.obj', '.fbx', '.blend', '.bin', '.mp3', '.ogg', '.opus',
              '.wav', '.flac', '.m4a', '.ttf', '.otf', '.woff', '.woff2', '.mp4', '.webm', '.svg'}
-TEXT_EXT = CODE_EXT | {'.json', '.md', '.txt', '.yml', '.yaml', '.toml', '.env', '.ini', '.cfg', '.xml', '.csv'}
+TEXT_EXT = CODE_EXT | {'.json', '.md', '.txt', '.yml', '.yaml', '.toml', '.env', '.ini', '.cfg', '.xml', '.csv',
+                       '.csproj', '.props', '.spec', '.iss', '.bat', '.cmd', '.ps1'}
 DIST_DIRS = {'dist', 'build', 'out', '.cache', 'public/build'}
 VENDOR_PARTS = {'node_modules', 'vendor', 'third_party', 'third-party', 'libs', 'external'}
 TEST_PARTS = {'test', 'tests', '__tests__', 'spec'}
+TEST_NAME = re.compile(r'\.(test|spec)\.|^test[_-]|_test\.|^selftest|^conftest\.py$|Tests?\d*\.cs$', re.I)
 TOOL_PARTS = {'tools', 'scripts', 'tool'}
 GENERATED_RE = re.compile(r'GENERATED|auto-generated|do not edit|generováno|NEUPRAVOVAT', re.I)
 MAX_TEXT_BYTES = 3_000_000
@@ -33,9 +37,13 @@ class Repo:
         self.is_git = os.path.isdir(os.path.join(self.root, '.git'))
         self.files = self._list_files()
         self._text = {}
-        extra_dist = set(self.cfg.get('dist_dirs', []))
-        self.dist_dirs = DIST_DIRS | extra_dist
+        self.dist_dirs = set(self.cfg.get('dist_dirs') or self._default_dist())
+        self.archive_dirs = tuple(d.strip('/') + '/' for d in self.cfg.get('archive_dirs', []))
         self.sizes = {f: self._size(f) for f in self.files}
+
+    def _default_dist(self):
+        """build/ je výstup jen u JS; v Pythonu a C# v ní bývají skripty sestavení (podnět pdf-boy). Deklarace má přednost."""
+        return DIST_DIRS if 'package.json' in self.files else DIST_DIRS - {'build'}
 
     # --- inventář ---------------------------------------------------------
     def _list_files(self):
@@ -88,14 +96,18 @@ class Repo:
 
     def is_vendor(self, f):
         p = self.parts(f)
-        return any(x in VENDOR_PARTS for x in p[:-1]) or '.min.' in p[-1] or p[0] == '.std'
+        return any(x in VENDOR_PARTS for x in p[:-1]) or '.min.' in p[-1] or p[0] == '.std' or self.is_archive(f)
+
+    def is_archive(self, f):
+        """Deklarovaný archiv (std.archive_dirs): převzatý nebo uzavřený kód, který se dál neupravuje."""
+        return bool(self.archive_dirs) and f.startswith(self.archive_dirs)
 
     def is_asset(self, f):
         return self.ext(f) in ASSET_EXT
 
     def is_test(self, f):
         p = self.parts(f)
-        return any(x in TEST_PARTS for x in p[:-1]) or re.search(r'\.(test|spec)\.|^test[_-]|_test\.|^selftest', p[-1]) is not None
+        return any(x in TEST_PARTS or x.endswith('.Tests') for x in p[:-1]) or TEST_NAME.search(p[-1]) is not None
 
     def is_tool(self, f):
         return self.parts(f)[0] in TOOL_PARTS
@@ -162,12 +174,13 @@ class Repo:
 _REGEX_PREV = set('(,=:[!&|?{};+-*%<>~^')
 
 
-def js_strip(src):
-    """Vrátí kód, kde jsou řetězce, šablony a komentáře nahrazeny mezerami.
+def js_strip(src, keep_strings=False):
+    """Vrátí kód, kde jsou řetězce, šablony a komentáře nahrazeny mezerami (keep_strings: jen komentáře).
 
     Zachovává konce řádků (čísla řádků sedí). Regex literály odhaduje podle
     předchozího znaku. Interpolace ${...} v šablonách zůstává jako kód.
     """
+    blank = (lambda x: x) if keep_strings else (lambda x: ''.join('\n' if ch == '\n' else ' ' for ch in x))
     out = []
     i, n = 0, len(src)
     stack = []          # pro šablony: hloubka závorek uvnitř ${ }
@@ -176,7 +189,7 @@ def js_strip(src):
         c = src[i]
         if stack and stack[-1] == 'tpl':
             if c == '\\':
-                out.append('  ' if i + 1 < n and src[i + 1] != '\n' else ' \n')
+                out.append(blank(src[i:i + 2]))
                 i += 2
                 continue
             if c == '`':
@@ -185,7 +198,7 @@ def js_strip(src):
             if c == '$' and i + 1 < n and src[i + 1] == '{':
                 stack.append(0); out.append('${'); i += 2; last = '{'
                 continue
-            out.append('\n' if c == '\n' else ' '); i += 1
+            out.append(blank(c)); i += 1
             continue
         if c == '/' and i + 1 < n and src[i + 1] == '/':
             j = src.find('\n', i)
@@ -202,7 +215,7 @@ def js_strip(src):
             while j < n and src[j] != c and src[j] != '\n':
                 j += 2 if src[j] == '\\' else 1
             j = min(j + 1, n)
-            out.append(c + ' ' * max(0, j - i - 2) + c); i = j; last = c
+            out.append(src[i:j] if keep_strings else c + ' ' * max(0, j - i - 2) + c); i = j; last = c
             continue
         if c == '`':
             stack.append('tpl'); out.append('`'); i += 1
@@ -221,7 +234,7 @@ def js_strip(src):
                     break
                 j += 1
             if j < n and src[j] == '/':
-                out.append('/' + ' ' * (j - i - 1) + '/'); i = j + 1; last = '/'
+                out.append('/' + blank(src[i + 1:j]) + '/'); i = j + 1; last = '/'
                 continue
         if stack and stack[-1] != 'tpl':
             if c == '{':

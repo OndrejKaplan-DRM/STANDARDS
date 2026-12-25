@@ -83,6 +83,32 @@ vezme 50–70 znaků, proto mez 180 pro cestu uvnitř repa. Hloubka je náklad n
 u dat generovaných programem volněji. Přenosná jména podle sady znaků POSIX. Všechna auditovaná repa mají kód nejvýš ve 3
 úrovních a cesty do 69 znaků; dřívější jednotná mez 5/8 byla pro kód volná a pro dlaždice a LOD zbytečně přísná.
 
+## Kalibrace 4: řada Boy (Python + Qt, C#; verze 1.4, 2026-12-25)
+
+Proč: PDF-boy měl podle 1.3 splněno 25 z 25 počítaných standardů, a z devíti zkoušek na ztrátu dat v něm téže noci sedm neprošlo.
+Kontroly kódu četly skoro jen JavaScript a na ztrátu dat se neptaly.
+
+| Repo | Etapa, typ | Podíl na 100 / ≥ 75 / ≥ 50 % | Průměr | Nejslabší místa podle 1.4 |
+|---|---|---|---|---|
+| PicsViewer 1.4.0 | S2 desktop | 80 / 98 / 98 | 0,95 | D6 bez zkoušek, start se neměří |
+| PDF-boy 0.12.0 | S2 desktop | 79 / 88 / 95 | 0,92 | D6, 20 spolknutých chyb, `json.load` mimo try, funkce o 134 řádcích |
+| OCR-boy 0.8.0 | S1 desktop | 92 / 100 / 100 | 0,99 | start se neměří, `cv2.imwrite` bez kontroly |
+| Paint-Boy 0.9.1 | S2 desktop | 80 / 88 / 90 | 0,89 | D6, metoda o 239 řádcích, 29 prázdných catch |
+| Boy-UseCases | S1 tool | 92 / 92 / 100 | 0,96 | — |
+| Voxelizer 0.10.0 | S2 app | 69 / 69 / 82 | 0,79 | 8,3 % řádků nad 160 znaků, 20 spolknutých chyb |
+| STANDARDS | S2 tool | 94 / 97 / 100 | 0,98 | složitost lexeru JS |
+
+Žádnému repu změna nesebrala splněnou etapu a ráčna proti základnám 1.3 nehlásí v žádném ze sedmi regresi.
+
+Falešné poplachy odhalené čtením kódu (každý má případ v samotestu nebo opravu): `export const A = 1, B = 2` a data přes zavaděč
+(47 hlášení ve Voxelizeru), `import()` uvnitř `page.evaluate`, volitelný import v `try`, abstraktní `NotImplementedError`,
+výchozí hodnota parametru a interpolace v C#, knihovna zmíněná jen v dokumentaci.
+
+Meze: K1 brána už od jedné vymyšlené závislosti, protože ve všech sedmi repech je jich nula. K3 cíl 0,2 a mez 3 na 1000 řádků
+(naměřeno 0 až 2,4). B1 dlouhé řádky cíl 1 %, mez 10 % (naměřeno 0 až 8,3 %). D6 je brána až od S3: dopsat zkoušky trvá.
+
+Limit: D6 pozná, že zkouška existuje, ne že zkouší to pravé. Proto u brány S2 kontrolor s čistým kontextem.
+
 ## Předchůdci (podobné nápady jinde)
 
 - **Fitness functions** (Ford, Parsons, Kua: Building Evolutionary Architectures, 2017): automatické architektonické zábrany. Přesně „měkké standardy s ostrými čísly“.
@@ -104,6 +130,7 @@ Ondřej založil jedno repo `OndrejKaplan-DRM/STANDARDS` (2026-12-05). Kořen re
 
 ## Změny skillu
 
+- 1.4.0 (2026-12-25): kategorie K, Python a C#, typ desktop, D6 bezpečí dat, F6 start, ráčna mezi verzemi, `std share`.
 - 1.0.0 (2026-12-05): první verze, 50 standardů, std.py, std-core.js, std-shell.js, deník, kalibrace na 3 repech.
 - 1.3.0 (2026-12-06): hloubka kódu a dat zvlášť, délka cesty (brána A5), přenosná jména.
 - 1.2.0 (2026-12-05): typ projektu, podněty Screenshoteru (attest --key, G4, D4, D5, H5).

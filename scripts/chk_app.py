@@ -1,9 +1,11 @@
 """Kontroly kategorií E–J: panel, výkon, testy, identita, licence, deník."""
 import datetime as dt
+import json
 import os
 import re
 
-from chk_code import WEBGL_RE, attest_values, res, stripped
+from chk_code import WEBGL_RE, attest_values, res, runtime, stripped
+from scan import CS_EXT, PY_EXT
 
 SHELL = r'mountShell\s*\('
 
@@ -31,8 +33,8 @@ def E1(repo, ctx):
     found = []
     for name, rx in feats.items():
         if rx is None:
-            m = repo.grep_files(r'(music|hudb)\w*\s*[\w.]*(vol|hlasit)', files, re.I)
-            s = repo.grep_files(r'(sfx|efekt|effects?|zvuk)\w*\s*[\w.]*(vol|hlasit)', files, re.I)
+            m = repo.grep_files(r'(music|hudb)\w*\s*[\w.]*(vol|hlasit)|(vol|hlasit)\w*\.(music|hudb)', files, re.I)
+            s = repo.grep_files(r'(sfx|efekt|effects?|zvuk)\w*\s*[\w.]*(vol|hlasit)|(vol|hlasit)\w*\.(s?fx|efekt|effect|zvuk)', files, re.I)
             if m and s:
                 found.append(name)
         elif repo.grep_files(rx, files):
@@ -43,7 +45,7 @@ def E1(repo, ctx):
 
 
 KEY_RE = r'\.(key|code)\s*===?\s*[\'"]|case\s+[\'"](Key[A-Z]|Digit\d|Arrow\w+|Escape|Space|Enter|F\d+)[\'"]'
-REGISTRY_RE = re.compile(r'(?i)(keymap|keys|bindings|keybind\w*|ovladani|controls|input)\.(m?js|ts)$')
+REGISTRY_RE = re.compile(r'(?i)(keymap|keys|bindings|keybind\w*|ovladani|klavesy|zkratky|shortcuts|controls|input)\.(m?js|ts)$')
 
 
 def E2(repo, ctx):
@@ -80,7 +82,8 @@ def E4(repo, ctx):
     if repo.grep_files(SHELL + r'|createSettings\s*\(', files):
         return res({'persist_reset': 2}, ['createSettings'])
     persist = repo.grep_files(r'(localStorage|indexedDB)[\s\S]{0,300}(settings|nastaven|prefs|config|options)', files, re.I)
-    reset = repo.grep_files(r'(?i)reset\w*(settings|defaults)|restoreDefaults|obnovit výchozí|výchozí nastavení', files)
+    reset = repo.grep_files(r'(?i)reset\w*(settings|defaults)|(settings|nastaveni|prefs|config)\w*\.reset\w*\s*\(|restoreDefaults|'
+                            r'obnovit výchozí|výchozí nastavení', files)
     if not persist and not reset and not repo.grep_files(r'Nastavení|Settings', files):
         return res({}, na='nemá nastavení')
     return res({'persist_reset': (1 if persist else 0) + (1 if reset else 0)},
@@ -123,7 +126,7 @@ def _attest_or_presence(repo, ctx, sid, keys, presence_rx):
         return res(vals, [note])
     if not repo.grep_files(WEBGL_RE + r'|requestAnimationFrame', _rt(repo)):
         return res({}, na='není to vykreslovací aplikace')
-    pool = _rt(repo) if sid == 'F2' else repo.files[:5000]
+    pool = _rt(repo) if sid == 'F2' else [f for f in repo.source_files() if not f.startswith('.std/')]
     pres = repo.grep_files(presence_rx, pool, re.I)
     if pres:
         return res({k: None for k in keys}, [f'nástroj existuje ({pres[0]}), měření nezapsáno'], cap=0.5)
@@ -175,27 +178,33 @@ def G1(repo, ctx):
     pkg = repo.read_json('package.json') or {}
     t = (pkg.get('scripts') or {}).get('test', '')
     has_script = bool(t) and 'no test specified' not in t
-    tests = [f for f in repo.files if repo.is_test(f) and repo.ext(f) in ('.js', '.mjs', '.cjs', '.py', '.ts')]
-    return res({'smoke': 1 if (has_script or tests) else 0},
-               [f'npm test: {"ano" if has_script else "ne"}', f'souborů testů: {len(tests)}'])
+    lost = [x for x in re.findall(r'[\w./-]+\.(?:m?js|cjs|ts|py)\b', t) if not repo.exists(x)]   # skript míří na soubor, který není
+    declared = ctx['std'].get('test')
+    tests = [f for f in repo.files if repo.is_test(f) and repo.ext(f) in ('.js', '.mjs', '.cjs', '.py', '.ts', '.cs')]
+    ok = (has_script and not lost) or bool(tests) or bool(declared)
+    return res({'smoke': 1 if ok else 0},
+               [f'příkaz: {declared or (("npm test" if has_script else "není"))}', f'souborů testů: {len(tests)}']
+               + [f'npm test míří na soubor, který není: {x}' for x in lost[:2]])
 
 
 def G2(repo, ctx):
     pkg = repo.read_json('package.json') or {}
-    script = bool((pkg.get('scripts') or {}).get('build')) or any(
-        re.fullmatch(r'build\.(mjs|js|cjs|sh|py)|Makefile|tools/build\.\w+', f) for f in repo.files)
-    if not script and not pkg and ctx['std'].get('build') == 'none':
+    declared = ctx['std'].get('build')
+    found = next((f for f in repo.files if re.fullmatch(
+        r'(?:(?:tools|scripts|packaging)/)?build[\w-]*\.(?:mjs|js|cjs|sh|py|ps1|bat|cmd)|Makefile|\w+\.(?:sln|csproj)', f)), None)
+    script = 'npm run build' if (pkg.get('scripts') or {}).get('build') else declared if declared != 'none' and declared else found
+    if not script and not pkg and declared == 'none':
         return res({}, na='projekt bez buildu (deklarováno)')
     readme = next((f for f in repo.files if f.lower() == 'readme.md'), None)
     doc = bool(readme and re.search(r'(?i)build|sestav', repo.text(readme)))
-    return res({'build_cmd': int(script) + int(doc)}, [f'skript: {"ano" if script else "ne"}', f'README: {"ano" if doc else "ne"}'])
+    return res({'build_cmd': int(bool(script)) + int(doc)}, [f'příkaz: {script or "není"}', f'README: {"ano" if doc else "ne"}'])
 
 
 def G3(repo, ctx):
     bugs = [e for e in ctx['journal'] if e.get('k') == 'bug']
     if not bugs:
         return res({}, na='v deníku nejsou chyby')
-    ok = sum(1 for e in bugs if re.search(r'test', str(e.get('ref', '')) + str(e.get('test', '')), re.I))
+    ok = sum(1 for e in bugs if e.get('test') or re.search(r'test', str(e.get('ref', '')), re.I))
     return res({'bugs_with_test_pct': round(100 * ok / len(bugs))}, [f'{ok}/{len(bugs)} chyb má test'])
 
 
@@ -204,19 +213,24 @@ def G4(repo, ctx):
     if not repo.grep_files(WEBGL_RE, files):   # 2D plátno (snímek, graf) není vykreslovací aplikace (podnět Screenshoter)
         return res({}, na='není to vykreslovací aplikace')
     ok = repo.grep_files(r'checkCapabilities\s*\(|isWebGL2?Available|selfTest|selftest|bootCheck|WebGL\s*(není|nejde|not\s+(available|supported))|'
-                         r'getContext\s*\(\s*[\'"]webgl2[\'"]\s*\)\s*\)?\s*;?\s*(if|\?|\|\|)|!\s*\w*gl\b', files, re.I)
+                         r'getContext\s*\(\s*[\'"]webgl2[\'"]\s*(?:,[^)]*)?\)\s*\)?\s*;?\s*(if|\?|\|\|)|!\s*\w*gl\b', files, re.I)
     return res({'boot_check': 1 if ok else 0}, [ok[0]] if ok else [])
 
 
+PRINTS = r'console\.(?:log|debug)\s*\(|(?<![\w.])print\s*\(|\b(?:Console|Debug)\.WriteLine\s*\('
+PRINT_OK = re.compile(r'(?i)(^|/)(\w*cli|__main__|selftest\w*|app)\.py$')   # příkazová řádka a samotest vypisují schválně
+
+
 def G5(repo, ctx):
-    files = _rt(repo)
+    files = [f for f in (_rt(repo) if ctx['std'].get('type') == 'tool' else runtime(repo)) if not PRINT_OK.search(f)]
     if not files:
         return res({}, na='žádný běhový kód')
-    per = sorted(((len(re.findall(r'console\.(?:log|debug)\s*\(', stripped(repo, f))), f) for f in files), reverse=True)
+    per = sorted(((len(re.findall(PRINTS, stripped(repo, f))), f) for f in files), reverse=True)
     total = sum(n for n, _ in per)
     es = ctx.get('eslint')
     if es and es['ok']:
-        total = __import__('eslint_bridge').summary(es, set(files))['console']
+        other = sum(n for n, f in per if repo.ext(f) in PY_EXT | CS_EXT)
+        total = __import__('eslint_bridge').summary(es, set(files))['console'] + other
     return res({'console_calls': total}, [f'{f}: {n}' for n, f in per[:3] if n])
 
 
@@ -239,7 +253,8 @@ def H1(repo, ctx):
 
 def H2(repo, ctx):
     cand = [f for f in repo.source_files() if re.search(r'(?i)build', f) or not repo.is_test(f)]
-    ok = repo.grep_files(r'__BUILD__|__VERSION__|BUILD_INFO|buildInfo|git\s+rev-parse|GIT_HASH|std\.py.*stats', cand)
+    ok = repo.grep_files(r'__BUILD__|__VERSION__|BUILD_INFO|buildInfo|git\s+rev-parse|[\'"]git[\'"]\s*,\s*[\'"]rev-parse|'
+                         r'GITHUB_SHA|GIT_HASH|std\.py.*stats', cand)
     return res({'build_info': 1 if ok else 0}, [ok[0]] if ok else [])
 
 
@@ -277,9 +292,23 @@ CREDIT_FILE_RE = re.compile(r'(?i)(^|/)(credits?|licen[cs]es?|license|copying|at
                             r'notice|pack)(\.\w+)?$')
 
 
+SAMPLES = {'assets/models/barrel.glb', 'assets/textures/brick_*', 'assets/sfx/door.ogg'}     # řádky ze šablony credits.json
+
+
+def _credits_json(repo, f):
+    """Díla z credits.json bez ukázky ze šablony (klíč example, do verze 1.3 ukázkové řádky přímo v items)."""
+    data = repo.read_json(f)
+    if not isinstance(data, dict):
+        return repo.text(f)
+    items = data.get('items')
+    if isinstance(items, list):
+        data = {**data, 'items': [i for i in items if not (isinstance(i, dict) and i.get('path') in SAMPLES and not repo.exists(i['path']))]}
+    return json.dumps({k: v for k, v in data.items() if k != 'example'}, ensure_ascii=False)
+
+
 def _credits_text(repo):
     files = [f for f in repo.files if CREDIT_FILE_RE.search(f) and repo.ext(f) in ('.md', '.json', '.txt', '')]
-    return files, '\n'.join(repo.text(f) for f in files)
+    return files, '\n'.join(_credits_json(repo, f) if repo.ext(f) == '.json' else repo.text(f) for f in files)
 
 
 def I1(repo, ctx):
@@ -319,7 +348,8 @@ def I2(repo, ctx):
             det.append(f'licence {declared} je jen v manifestu: přidej soubor LICENSE s plným textem'); n += 0.5
         else:
             det.append('projekt nemá licenci'); n += 1
-    if re.search(r'(?i)CC[\s-]?BY(?![\s-]?NC)', text) and not repo.grep_files(r'O aplikaci|About|credits|Autoři|' + SHELL, _rt(repo)):
+    shown = r'O aplikaci|O programu|About|credits|Autoři|[Pp]ůvod dat|[Zz]droje dat|CC[ -]BY|©|' + SHELL
+    if re.search(r'(?i)CC[\s-]?BY(?![\s-]?NC)', text) and not repo.grep_files(shown, runtime(repo)):
         det.append('CC BY bez uvedení autorů v aplikaci'); n += 1
     return res({'license_problems': n}, det)
 
@@ -347,6 +377,9 @@ def I4(repo, ctx):
     es = ctx.get('eslint')
     if es and es['ok']:   # ESLint pozná i setTimeout('kód') a nemýlí se v komentářích
         hard = __import__('eslint_bridge').summary(es, set(files))['evals'] + repo.count(r'document\.write\s*\(', files)
+    code = [f for f in runtime(repo) if f.endswith('.py')]
+    hard += sum(len(re.findall(r'(?<![\w.])(?:eval|exec)\s*\(|\bshell\s*=\s*True|\bpickle\.loads?\s*\(|\bos\.system\s*\(',
+                               stripped(repo, f))) for f in code)
     inner = sum(len(re.findall(r'\.(?:innerHTML|outerHTML)\s*\+?=\s*`[^`]*\$\{|\.(?:innerHTML|outerHTML)\s*\+?=\s*[a-zA-Z_$]',
                                repo.text(f))) for f in files)
     msg = 0
@@ -354,20 +387,24 @@ def I4(repo, ctx):
         if '.origin' not in repo.text(f):
             msg += 1
     score = round(hard + msg + 0.1 * inner, 1)
-    return res({'unsafe_score': score}, [f'eval/Function/write: {hard}', f'innerHTML s daty: {inner}',
+    return res({'unsafe_score': score}, [f'eval, exec, shell=True, write: {hard}', f'innerHTML s daty: {inner}',
                                          f'message bez origin: {msg}'])
 
 
 def I5(repo, ctx):
-    ok = [f for f in repo.files if re.search(r'(?i)sha256sums|\.sha256$|(^|/)BUILD\.json$', f)]
-    return res({'dist_integrity': 1 if ok else 0}, ok[:2])
+    ok = [f for f in repo.files if re.search(r'(?i)sha256sums|\.sha256$', f) or f == 'BUILD.json' or f.endswith('/BUILD.json') and repo.in_dist(f)]
+    if not ok:                                                    # součty vyrábí sestavení nebo CI, v repu nejsou
+        makers = [f for f in repo.files if f.startswith('.github/workflows/') or re.search(r'(?i)(build|release|vydani)[\w-]*\.\w+$', f)]
+        ok = repo.grep_files(r'(?i)sha256sum|Get-FileHash|hashlib\.sha256|createHash\(.sha256|std\.py.*--release', makers)
+    declared = ctx['std'].get('dist_integrity')
+    return res({'dist_integrity': 1 if ok or declared else 0}, [declared] if declared else ok[:2])
 
 
 # ---------------------------------------------------------------- J: deník
 def J1(repo, ctx):
     if ctx['journal']:
         bad = ctx['journal_invalid']
-        return res({'journal': 2 if not bad else 1}, [f'{len(ctx["journal"])} záznamů, neplatných {bad}'])
+        return res({'journal': 2 if not bad else 1}, [f'{len(ctx["journal"])} záznamů, neplatných {len(bad)}'] + bad[:3])
     legacy = [f for f in repo.files if re.search(r'(?i)(^|/)(decisions|denik|deník|lab[_-]?notes|journal)\w*\.md$', f)]
     return res({'journal': 1 if legacy else 0}, [f'starý deník: {legacy[0]}'] if legacy else ['deník nenalezen'])
 

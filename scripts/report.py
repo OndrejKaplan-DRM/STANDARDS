@@ -15,6 +15,15 @@ def _metrics(r):
     return ', '.join(f'{m["k"]}={_fmt(m["value"])} ({_fmt(m["soft"])}/{_fmt(m["hard"])})' for m in r['metrics'])
 
 
+def _regressions(rep, hint=''):
+    if not rep.get('baseline_date'):
+        return 'základna zatím není' + hint
+    skipped = sum(1 for t in rep['trend'].values() if t == '≠')
+    return ('; '.join([', '.join(rep['regressions']) or 'žádné']
+                      + ([f'kryté výjimkou: {", ".join(rep["waived_regressions"])}'] if rep.get('waived_regressions') else [])
+                      + ([f'{skipped} standardů se měří jinak než ve verzi {rep.get("baseline_version")}, nesrovnáno'] if skipped else [])))
+
+
 def text(rep):
     sc = rep['score']
     lines = [f'std {rep["std_version"]} · {rep["project"]} {rep.get("version") or ""} · etapa {rep["stage"]} '
@@ -45,8 +54,7 @@ def text(rep):
         lines.append('Co teď:')
         for i, x in enumerate(rep['recommend'], 1):
             lines.append(f' {i}. {x["id"]} {x["name"]} [{x["why_now"]}, úsilí {x["effort"]}] — {x["fix"]}')
-    lines.append('Regrese proti základně: ' + (', '.join(rep['regressions']) if rep['regressions'] else
-                                               ('žádné' if rep.get('baseline_date') else 'základna zatím není (std accept)')))
+    lines.append('Regrese proti základně: ' + _regressions(rep, ' (std accept)'))
     lines.append('Nesplněné a neověřené (tier v této etapě):')
     for r in rep['results']:
         if r['tier'] == '-' or r['status'] in ('ok', 'na'):
@@ -106,7 +114,7 @@ def html(rep):
         vt, vs, cls = '✗', f'Etapa {rep["stage"]} zatím není splněná: ' + '; '.join(bits) + '.', 'fail'
     out.append(f'<div class="card verdict"><div class="big {cls}">{vt}</div><div><b>{e(vs)}</b><div class="sub">'
                f'Průměrné plnění počítaných standardů {sc["mean"]:.2f}. Regrese: '
-               f'{e(", ".join(rep["regressions"]) or ("žádné" if rep.get("baseline_date") else "základna zatím není"))}.</div></div></div>')
+               f'{e(_regressions(rep))}.</div></div></div>')
     out.append('<h2>Křivka plnění</h2><div class="card curve">')
     for lab, a, b in zip(['plně (100 %)', 'aspoň na 75 %', 'aspoň na 50 %'], sc['shares'], sc['target']):
         col = 'var(--ok)' if a + 1e-9 >= b else 'var(--fail)'
@@ -129,7 +137,7 @@ def html(rep):
                        f'{" s-off" if r["tier"] == "-" else ""}"></span>' for r in rs)
         out.append(f'<div class="tile" style="border-left-color:{_color(worst)}"><b>{c}</b> {e(name)}<div class="dots">{dots}</div></div>')
     out.append('</div><div class="sub" style="margin-top:6px">zelená splněno · oranžová částečně · červená ne · šedá neověřeno nebo netýká se · fialová výjimka · bledé = v této etapě vypnuto</div>')
-    out.append('<h2>Všech 50 standardů</h2><div class="card"><table><tr><th>ID</th><th>Standard</th><th>Úroveň</th><th>Plnění</th><th>Měření (cíl / mez)</th></tr>')
+    out.append(f'<h2>Všech {len(rep["results"])} standardů</h2><div class="card"><table><tr><th>ID</th><th>Standard</th><th>Úroveň</th><th>Plnění</th><th>Měření (cíl / mez)</th></tr>')
     for r in rep['results']:
         f = r['f']
         bar = (f'<div class="mini"><i style="width:{100 * f:.0f}%;background:{_color(r["status"])}"></i></div>'
@@ -147,7 +155,7 @@ def html(rep):
     return ''.join(out)
 
 
-def catalog(cat, stage=None):
+def catalog(cat):
     rows = ['| ID | Standard | Kontrola | S0 S1 S2 S3 | Metriky (cíl / mez) |', '|---|---|---|---|---|']
     for s in cat['standards']:
         tiers = ' '.join(s['tier'])

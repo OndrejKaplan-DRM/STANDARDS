@@ -12,6 +12,9 @@ import json
 import math
 import os
 import re
+import unicodedata
+
+from scan import git
 
 KINDS = {'exp': 'pokus', 'dec': 'rozhodnutí', 'bug': 'chyba', 'win': 'osvědčený postup',
          'warn': 'varování', 'test': 'výsledek testů', 'note': 'poznámka', 'sess': 'sešna'}
@@ -28,23 +31,23 @@ def jpath(root):
 
 
 def load(root, path=None):
-    """Vrátí (záznamy, počet neplatných řádků)."""
+    """Vrátí (záznamy, popisy vadných řádků)."""
     p = path or jpath(root)
-    entries, bad = [], 0
+    entries, bad = [], []
     if not os.path.exists(p):
         return entries, bad
     with open(p, encoding='utf-8') as h:
-        for line in h:
+        for n, line in enumerate(h, 1):
             line = line.strip()
             if not line:
                 continue
             try:
                 e = json.loads(line)
             except ValueError:
-                bad += 1
+                bad.append(f'řádek {n}: není JSON')
                 continue
             if validate(e):
-                bad += 1
+                bad.append(f'řádek {n}: {", ".join(validate(e))}')
             entries.append(e)
     return entries, bad
 
@@ -65,7 +68,8 @@ def validate(e):
 
 
 def current_env(root, project):
-    env = dict(project.get('env') or {})
+    """Verze nástrojů. project.json → env smí popisovat i proměnné prostředí; do záznamu patří jen to, co vypadá jako verze."""
+    env = {k: v for k, v in (project.get('env') or {}).items() if re.match(r'\s*[v^~>=<]*\d', str(v)) and len(str(v)) <= 24}
     try:
         with open(os.path.join(root, 'package.json'), encoding='utf-8') as h:
             pkg = json.load(h)
@@ -93,18 +97,45 @@ def session_get(root):
         return {}
 
 
-def session_start(root, label, env=None):
+def session_start(root, label, env=None, at=None):
     os.makedirs(os.path.dirname(session_path(root)), exist_ok=True)
-    slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')[:24] or 'sesna'
-    sid = f'{now():%Y-%m-%d}-{slug}'
-    s = {'id': sid, 'label': label, 'start': now().isoformat(), 'env': env or {}}
+    start = moment(at) if at else now()
+    slug = re.sub(r'[^a-z0-9]+', '-', plain(label)).strip('-')[:24] or 'sesna'
+    s = {'id': f'{start:%Y-%m-%d}-{slug}', 'label': label, 'start': start.isoformat(), 'env': env or {}}
     with open(session_path(root), 'w', encoding='utf-8') as h:
         json.dump(s, h, ensure_ascii=False)
     return s
 
 
+def moment(text):
+    """Čas zadaný ručně (--at): RRRR-MM-DDTHH:MM."""
+    try:
+        return dt.datetime.fromisoformat(text).replace(microsecond=0, tzinfo=None)
+    except ValueError:
+        raise SystemExit(f'--at čeká RRRR-MM-DDTHH:MM, dostal {text!r}') from None
+
+
+def plain(text):
+    """Malá písmena bez diakritiky."""
+    return ''.join(c for c in unicodedata.normalize('NFD', text.lower()) if not unicodedata.combining(c))
+
+
+def _remarks(e, what):
+    """Co záznamu chybí, aby byl k něčemu: řekne se hned při zápisu, ne až při auditu."""
+    out = []
+    if len(what) > 200:
+        out.append(f'text zkrácen na 200 znaků (měl {len(what)}), podrobnosti patří do --why')
+    if e['k'] == 'bug' and not (e.get('test') or e.get('ref')):
+        out.append('chyba bez zkoušky: doplň --test soubor::jméno, jinak ji G3 počítá jako nehlídanou')
+    if e.get('r') in ('fail', 'dead') and not e.get('revisit'):
+        out.append('neúspěch bez podmínky: doplň --revisit, kdy to zkusit znovu (verze, prostředí, datum)')
+    if e['k'] == 'dec' and not e.get('why'):
+        out.append('rozhodnutí bez důvodu: doplň --why')
+    return out
+
+
 def append(root, project, kind, what, **kw):
-    """Přidá záznam; doplní čas, sešnu, projekt, prostředí a cenu v minutách."""
+    """Přidá záznam; doplní čas, sešnu, projekt, prostředí a cenu v minutách. Vrátí (záznam, připomínky)."""
     os.makedirs(os.path.join(root, '.std'), exist_ok=True)
     entries, _ = load(root)
     sess = session_get(root)
@@ -113,6 +144,11 @@ def append(root, project, kind, what, **kw):
     for k, v in kw.items():
         if v not in (None, '', [], {}):
             e[k] = v
+    if kw.get('t'):                                               # dodatečný zápis: cena se neodhaduje a pozná se podle štítku
+        e['t'] = moment(kw['t']).isoformat()
+        e.setdefault('min', 0)
+        if kind != 'sess':
+            e['tags'] = list(e.get('tags', [])) + ['zpetne']
     if 'min' not in e:
         prev = [x for x in entries if x.get('s') == e['s']]
         ref = prev[-1]['t'] if prev else sess.get('start')
@@ -125,10 +161,83 @@ def append(root, project, kind, what, **kw):
         e.setdefault('env', current_env(root, project))
     errs = validate(e)
     if errs:
-        raise ValueError('; '.join(errs))
+        raise SystemExit('záznam odmítnut: ' + '; '.join(errs))
     with open(jpath(root), 'a', encoding='utf-8') as h:
         h.write(json.dumps(e, ensure_ascii=False, separators=(',', ':')) + '\n')
-    return e
+    return e, _remarks(e, what)
+
+
+# ------------------------------------------------------------------ začátek a konec sešny
+def lessons_for(label, files, limit=5):
+    """Lekce, které se týkají tématu sešny: shoda začátků slov (čeština skloňuje), nejvíc shod napřed."""
+    def stems(text):
+        return {w[:5] for w in re.findall(r'[a-z0-9]{4,}', plain(text))}
+    want, found = stems(label or ''), []
+    for f in files:
+        if want and os.path.exists(f):
+            with open(f, encoding='utf-8') as h:
+                found += [(len(want & stems(x)), x.strip()[2:260]) for x in h if x.startswith('- ')]
+    return [x for n, x in sorted(found, key=lambda p: -p[0])[:limit] if n >= min(2, len(want))]
+
+
+def _silence(root, times):
+    """Nejdelší doba mezi dvěma záznamy, během které přibyly commity: deník psaný zpětně není deník."""
+    log = git(root, 'log', f'--since={times[0].isoformat()}', '--format=%cd', '--date=format-local:%Y-%m-%dT%H:%M:%S')
+    commits = [dt.datetime.fromisoformat(x) for x in (log or '').split('\n') if x]
+    gaps = [(b - a, a, sum(a < c < b for c in commits)) for a, b in zip(times, times[1:] + [now()])]
+    return max((g for g in gaps if g[2]), default=(dt.timedelta(0), times[0], 0))
+
+
+def session_warnings(root, sess, version):
+    """Co před koncem sešny ještě chybí."""
+    out = []
+    mine = [e for e in load(root)[0] if e.get('s') == sess.get('id') and 'zpetne' not in e.get('tags', [])]
+    if not sess.get('start'):
+        out.append('sešna nebyla začatá (std session start), čas a sešna záznamů jsou odhad')
+    elif not [e for e in mine if e['k'] != 'sess']:
+        out.append('v sešně není jediný záznam: co se rozhodlo, co nevyšlo, jaká byla příčina chyby?')
+    if mine:
+        gap, since, n = _silence(root, sorted(dt.datetime.fromisoformat(e['t']) for e in mine))
+        if gap > dt.timedelta(minutes=90):
+            out.append(f'deník mlčel {round(gap.total_seconds() / 60)} min od {since:%H:%M}, commitů mezitím {n}')
+    lessons = os.path.join(root, '.std', 'lessons.md')
+    if os.path.exists(lessons):
+        with open(lessons, encoding='utf-8') as h:
+            n = sum(1 for x in h if x.strip())
+        if n > 40:
+            out.append(f'.std/lessons.md má {n} řádků, mez je 40: sloučit nebo vyřadit')
+    try:
+        with open(os.path.join(root, '.std', 'baseline.json'), encoding='utf-8') as h:
+            base = json.load(h)
+    except (OSError, ValueError):
+        base = {}
+    if base.get('std_version') != version:
+        out.append(f'základna ráčny je z verze {base.get("std_version", "žádné")}, nástroj má {version}: std check a std accept')
+    return out
+
+
+def share(root, project, denik):
+    """Deník projektu přidá do společného deníku (spojením řádků, ne přepsáním) a obnoví výtah přes projekty."""
+    folder = os.path.join(denik, 'journal')
+    if not os.path.isdir(folder):
+        raise SystemExit(f'{folder} neexistuje: spusť std.py z klonu STANDARDS, nebo dej --to <STANDARDS>/denik')
+
+    def lines(path):
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding='utf-8') as h:
+            return [x.rstrip('\n') for x in h if x.strip()]
+    mine = lines(jpath(root))
+    others = [f for f in sorted(os.listdir(folder)) if f.endswith('.jsonl')]
+    known = next((f for f in others if set(mine) & set(lines(os.path.join(folder, f)))), None)
+    target = os.path.join(folder, known or f'{project.get("id") or os.path.basename(os.path.abspath(root))}.jsonl')
+    old = lines(target)
+    merged = list(dict.fromkeys(old + mine))
+    with open(target, 'w', encoding='utf-8') as h:
+        h.write('\n'.join(merged) + '\n')
+    digest_global(folder, os.path.join(denik, 'global.md'))
+    return (f'{os.path.basename(target)}: {len(old)} → {len(merged)} záznamů, global.md obnovený. '
+            'Zbývá ve STANDARDS: git pull --rebase, commit, push.')
 
 
 # ------------------------------------------------------------------ výtahy

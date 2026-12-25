@@ -12,10 +12,11 @@ Repo je skill `sw-standardy` (kořen repa = kořen skillu) a globální deník p
 | Otázka | Soubor |
 |---|---|
 | Standardy, meze, úrovně | `standards.json` (jediný zdroj; verze skillu = `version` tady) |
-| Jak se kontroly počítají | `scripts/chk_code.py` (A–D), `scripts/chk_app.py` (E–J), `scripts/std.py` (skóre, křivka, ráčna) |
+| Jak se kontroly počítají | `scripts/chk_code.py` (A, C, D), `chk_lang.py` (B), `chk_app.py` (E–J), `chk_truth.py` (K), `chk_desktop.py` (typ desktop, D6, F6), `audit.py` (skóre, křivka, ráčna) |
+| Čtení jazyků | `scripts/scan.py` (JS), `pylang.py` (Python), `cslang.py` (C#), `deps.py` (importy a závislosti) |
 | Proč je to takhle, kalibrace, předchůdci | `references/proc.md` |
 | Mapa souborů | `docs/MAP.md` (generuje `std.py map`) |
-| Schválený plán další verze | `docs/PLAN_1.4_pravdivost.md` (kategorie K, rozhodnutí 2026-12-07) |
+| Schválený plán | `docs/PLAN_1.4_pravdivost.md` (1.4 hotová, K4 a K5 čekají na 1.5) |
 | Deník tohoto repa | `.std/journal.jsonl`, výtah `.std/digest.md` |
 | Deníky ostatních projektů | `denik/journal/<projekt>.jsonl`, výtah `denik/global.md` |
 

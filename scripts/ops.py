@@ -36,6 +36,11 @@ def _copy_if_missing(src, dst, done):
     done.append(f'vytvořen {os.path.relpath(dst)}')
 
 
+def _human(name):
+    """Autor je člověk; v sandboxu bývá v gitu nastavená AI."""
+    return '' if re.search(r'(?i)claude|anthropic|copilot|\bbot\b', name or '') else name or ''
+
+
 def init(root, stage, shell, docs, here, minimal=False, ptype='app'):
     done = []
     tpl = os.path.join(here, '..', 'templates')
@@ -45,7 +50,7 @@ def init(root, stage, shell, docs, here, minimal=False, ptype='app'):
         pj = {'name': pkg.get('name') or os.path.basename(os.path.abspath(root)),
               'id': re.sub(r'[^a-z0-9]+', '-', (pkg.get('name') or os.path.basename(os.path.abspath(root))).lower()).strip('-'),
               'stage': stage,
-              'author': git(root, 'config', 'user.name') or '',
+              'author': _human(git(root, 'config', 'user.name')),
               'repo': git(root, 'remote', 'get-url', 'origin') or '',
               'distribution': 'private',
               'ai': {'tools': ['Claude'], 'models': [], 'tokens': 'neznámé'},
@@ -102,7 +107,10 @@ def init(root, stage, shell, docs, here, minimal=False, ptype='app'):
 
 def _purpose(text):
     for line in text.split('\n')[:8]:
-        s = line.strip()
+        s = re.sub(r'</?summary>', '', line).strip()
+        doc = re.match(r'^[rRbBuU]?(?:"""|\'\'\')\s*(\S.{3,}?)\s*(?:"""|\'\'\')?$', s)     # dokumentační řetězec Pythonu
+        if doc:
+            return doc.group(1)[:110]
         m = re.match(r'^(?://+|/\*+|\*|#(?!!)|<!--)\s*(.+?)\s*(?:\*/|-->)?$', s)
         if m and len(m.group(1)) > 3 and not m.group(1).startswith(('eslint', '@ts-', 'GENERATED')):
             return m.group(1)[:110]

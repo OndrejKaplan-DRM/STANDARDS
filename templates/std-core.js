@@ -203,7 +203,7 @@ export function createDisposer() {
       ac.abort();
       ac = new AbortController();
       for (const x of items.reverse()) {
-        try { release(x); } catch (err) { console.warn('[std] úklid selhal', err); }
+        try { release(x); } catch (err) { /* ostatní se musí uklidit i tak */ console.warn('[std] úklid selhal', err); }
       }
       items = [];
       return n;
@@ -277,8 +277,8 @@ export function checkCapabilities({ needWebGL2 = true } = {}) {
   const c = document.createElement('canvas');
   let webgl2 = false;
   let webgl = false;
-  try { webgl2 = !!c.getContext('webgl2'); } catch { /* */ }
-  try { webgl = webgl2 || !!c.getContext('webgl'); } catch { /* */ }
+  try { webgl2 = !!c.getContext('webgl2'); } catch { /* prohlížeč kontext zakázal: zůstane false */ }
+  try { webgl = webgl2 || !!c.getContext('webgl'); } catch { /* totéž */ }
   const caps = {
     webgl2, webgl,
     storage: !!safeStorage(),

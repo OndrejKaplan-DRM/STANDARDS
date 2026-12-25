@@ -2,6 +2,39 @@
 
 Formát podle Keep a Changelog, verze podle SemVer. Verze skillu = `version` v `standards.json`.
 
+## [1.4.0] – 2026-12-25
+
+Kategorie K podle plánu schváleného 2026-12-07 a noční zadání 2026-12-24: přísná pravidla i pro řadu Boy (Python + Qt, C#).
+
+### Přidáno
+- **Python a C#**: délky a složitost funkcí (B2), cykly (B4), zakomentovaný a mrtvý kód (B5), magická čísla (C2), globální stav (C4),
+  výpisy (G5), nebezpečná volání (I4). Python čte syntaktický strom, C# vlastní lexer; nic se neinstaluje ani nespouští.
+- **Kategorie K „Pravdivost kódu“**: K1 importy a jména, která neexistují (brána), K2 opsané bloky, K3 spolknuté chyby,
+  K6 náhoda a hodiny v simulaci (`std.sim_dirs`), K7 atrapy a nedodělky. K4 a K5 (mutační testy, kontrola tvrzení) ve verzi 1.5.
+- **D6 Práce uživatele se neztratí**: osm scénářů ztráty dat, ke každému zkouška (`std.data_safety`), viz `references/bezpeci-dat.md`.
+- **F6 Start do rozpočtu**: do 1 s, měří se hotové exe a zapíše `std attest F6`.
+- **Typ `desktop`** s vlastními kontrolami C1, C3, D1, D3, E1–E4 (`scripts/chk_desktop.py`).
+- B1: podíl řádků nad 160 znaků (cíl 1 %, mez 10 %); krátký soubor s nečitelně dlouhými řádky už neprojde.
+- `std.proof`: věc, kterou kontrola `heur` nepozná podle jména, doloží zkouška (`{"F5": "test/t7.cjs::govern"}`).
+- `std.archive_dirs`: převzatý nebo uzavřený kód se nepočítá.
+- `std share`: spojení deníku do společného a obnova `global.md` jedním příkazem (místo `awk`).
+- `std log --test`, `--at`; `std session start --at` a výběr lekcí k tématu; `session end` hlásí, co chybí (prázdný deník, mlčení
+  přes 90 min při commitech, stará základna, dlouhé lekce).
+
+### Změněno
+- **Ráčna** nesrovnává standard, jehož měření se od základny změnilo (`≠`), a zhoršení kryté výjimkou hlásí zvlášť bez chyby.
+- Když repo píše hlavně v jazyce, který kontroly nečtou, je výsledek „neověřeno“, ne „splněno“.
+- `std log` vypíše jeden řádek a hned připomene, co záznamu chybí (zkouška, podmínka, důvod, zkrácený text).
+- Kód nástroje: audit v `scripts/audit.py`, jazyky v `chk_lang.py`, `pylang.py`, `cslang.py`; `std.py` jen příkazy.
+
+### Opraveno (podněty projektů, seznam v `denik/podnety/vyrizeno-1.4.md`)
+- A1: `build/` v Pythonu a C# není výstup; vlastní `std.dist_dirs` výchozí seznam nahradí, ne rozšíří.
+- G1 a G2 uznají `std.test`, `std.build`, testy v C# a ohlásí skript, který míří na chybějící soubor.
+- I5 uznává součty z CI a sestavení; H2 `['git', 'rev-parse']`; G4 druhý parametr `getContext`; E1 `vol.music`; E4 `reset()`;
+  F3 nehledá v deníku a dokumentech; I2 „Původ dat“ a nečte ukázku ze šablony `credits.json`.
+- J1 řekne, který řádek deníku je vadný a proč; `std map` bere účel z dokumentačního řetězce; `std init` nezapíše AI jako autora;
+  do `env` záznamu jde jen to, co vypadá jako verze; `std check | head` nespadne.
+
 ## [1.3.0] – 2026-12-06
 
 Ondřejova otázka „je 12 úrovní moc a na čem to záleží“.

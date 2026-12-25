@@ -1,6 +1,7 @@
 # Plán 1.4 a 1.5: kategorie K „Pravdivost“ (de-slopper)
 
-Stav: **schváleno Ondřejem 2026-12-07 01:25, neimplementováno.** Vzniklo z rozboru „amatérismy vibe-coded softwaru a
+Stav: **schváleno Ondřejem 2026-12-07 01:25; 1.4.0 hotová 2026-12-25 (K1, K2, K3, K6, K7 a kontrolor), K4 a K5 čekají na 1.5.** Pilot
+místo FireLabu proběhl na řadě Boy (noční zadání 2026-12-24). Vzniklo z rozboru „amatérismy vibe-coded softwaru a
 AI de-slopper“ (sešna STANDARDS 2026-12-05 až 07, předávka `claude/STANDARDS_predavka_2026-12-07_cast*.md` v projektu
 Experiments).
 

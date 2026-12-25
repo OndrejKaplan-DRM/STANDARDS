@@ -7,29 +7,8 @@ import subprocess
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-STD = [sys.executable, os.path.join(HERE, 'std.py')]
-fails = []
-
-
-def run(*args, cwd=None):
-    p = subprocess.run(STD + list(args), capture_output=True, text=True, cwd=cwd)
-    if p.returncode not in (0, 1):
-        print(p.stdout, p.stderr)
-    return p
-
-
-def expect(name, cond, info=''):
-    print(('PASS ' if cond else 'FAIL ') + name + (f' — {info}' if info and not cond else ''))
-    if not cond:
-        fails.append(name)
-
-
-def write(root, rel, text):
-    p = os.path.join(root, rel)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'w', encoding='utf-8') as h:
-        h.write(text)
+import selftest_14
+from testkit import expect, fails, run, write
 
 
 def build_fixture(root):
@@ -247,6 +226,7 @@ def main():
     eslint_case()
     podnety_screenshoter()
     hloubka_a_cesty()
+    selftest_14.main()
     print(f'\n{"VŠE PROŠLO" if not fails else "SELHALO: " + ", ".join(fails)}')
     return 1 if fails else 0
 

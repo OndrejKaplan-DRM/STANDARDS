@@ -1,32 +1,39 @@
-"""Kontroly kategorií A–D: struktura repa, kód, konfigurace, životní cyklus.
+"""Kontroly kategorií A, C a D: struktura repa, konfigurace, životní cyklus (kategorie B je v chk_lang.py).
 
 Každá kontrola vrací dict: values {metrika: číslo nebo None}, detail [texty],
 na (důvod, proč se netýká), cap (strop plnění pro poloautomatické kontroly).
 """
+import ast
 import collections
 import hashlib
 import os
 import re
 
-from scan import CODE_EXT, FN_START, JS_EXT, function_lengths, js_strip
+import cslang
+import pylang
+from scan import CODE_EXT, CS_EXT, JS_EXT, PY_EXT, js_strip
 
 
 def res(values, detail=None, na=None, cap=None):
     return {'values': values, 'detail': detail or [], 'na': na, 'cap': cap}
 
 
-def _top(items, n=5):
-    return [f'{a}: {b}' for a, b in items[:n]]
-
-
 _STRIP_CACHE = {}
 
 
-def stripped(repo, f):
-    key = (repo.root, f)
+def stripped(repo, f, keep_strings=False):
+    """Kód bez komentářů a řetězců (keep_strings: jen bez komentářů) v JS, Pythonu a C#; ostatní beze změny."""
+    key = (repo.root, f, keep_strings)
     if key not in _STRIP_CACHE:
-        _STRIP_CACHE[key] = js_strip(repo.text(f)) if repo.ext(f) in JS_EXT else repo.text(f)
+        ext = repo.ext(f)
+        lexer = js_strip if ext in JS_EXT else pylang.strip if ext in PY_EXT else cslang.strip if ext in CS_EXT else None
+        _STRIP_CACHE[key] = lexer(repo.text(f), keep_strings) if lexer else repo.text(f)
     return _STRIP_CACHE[key]
+
+
+def runtime(repo):
+    """Běhový kód ve všech jazycích: JS aplikace, Python a C# bez testů a nástrojů."""
+    return repo.runtime_js() + [f for f in repo.source_files(PY_EXT | CS_EXT) if not repo.is_test(f) and not repo.is_tool(f)]
 
 
 # ---------------------------------------------------------------- A: struktura
@@ -144,162 +151,6 @@ def A5(repo, ctx):
     return res({'junk': n, 'max_path_len': len(longest)}, det)
 
 
-# ---------------------------------------------------------------- B: kód
-def B1(repo, ctx):
-    rows = sorted(((repo.text(f).count('\n') + 1, f) for f in repo.source_files()), reverse=True)
-    if not rows:
-        return res({}, na='žádný zdrojový kód')
-    over = [r for r in rows if r[0] > 600]
-    return res({'max_lines': rows[0][0], 'files_over_soft': len(over)},
-               [f'{f}: {n} ř.' for n, f in rows[:5]])
-
-
-def B2(repo, ctx):
-    allf, wrappers, wrap_at = [], 0, set()
-    for f in repo.source_files(JS_EXT):
-        st = stripped(repo, f)
-        total = st.count('\n') + 1
-        fns = function_lengths(st)
-        for lines, line_no, a, b in fns:
-            inner = sum(1 for _, _, a2, _ in fns if a < a2 < b)
-            if total >= 150 and lines >= 0.5 * total and inner >= 3:   # obal modulu createX(){…}; hlídá ho B1
-                wrappers += 1
-                wrap_at.update({(f, line_no - 1), (f, line_no), (f, line_no + 1)})
-                continue
-            allf.append((lines, f'{f}:{line_no}'))
-    es = ctx.get('eslint')
-    complex_n = None
-    src = 'odhad z textu'
-    if es and es['ok']:
-        sm = __import__('eslint_bridge').summary(es, set(repo.source_files(JS_EXT)))
-        def is_wrap(n, w):
-            f, _, ln = w.rpartition(':')
-            if (f, int(ln)) in wrap_at:
-                return True
-            st = stripped(repo, f)       # obal s víceřádkovým podpisem, který odhad z textu nenašel
-            code = sum(1 for x in st.split('\n') if x.strip())
-            starts = [st.count('\n', 0, m.start()) + 1 for m in FN_START.finditer(st)]
-            inner = sum(1 for x in starts if int(ln) < x <= int(ln) + n * 1.5)
-            return code >= 120 and n >= 0.5 * code and inner >= 3
-        allf = [(n, w) for n, w in sm['fn_len'] if not is_wrap(n, w)]
-        wrappers += len(sm['fn_len']) - len(allf)
-        kloc = max(0.1, sum(repo.text(f).count('\n') for f in repo.source_files(JS_EXT)) / 1000)
-        complex_n = round(len(sm['complex']) / kloc, 2)
-        src = 'ESLint (strom, bez prázdných řádků a komentářů)'
-    if not allf and complex_n is None:
-        return res({}, na='žádné JS funkce')
-    allf.sort(reverse=True)
-    det = [f'zdroj: {src}'] + [f'{w}: {n} ř.' for n, w in allf[:5]] + ([f'obalů modulu vynecháno: {wrappers}'] if wrappers else [])
-    if es and es['ok']:
-        det += [f'složitost {c}: {w}' for c, w in sm['complex'][:3]]
-    return res({'max_fn_lines': allf[0][0] if allf else 0, 'fns_over_soft': sum(1 for a in allf if a[0] > 80),
-                'complex_per_kloc': complex_n}, det)
-
-
-MAP_FILES = ['CLAUDE.md', 'AGENTS.md', 'SKILL.md', 'docs/MAP.md', 'ARCHITECTURE.md', 'docs/ARCHITECTURE.md',
-             'README.md']
-
-
-def B3(repo, ctx):
-    docs = [f for f in repo.files if f in MAP_FILES or re.search(r'(?i)(architekt|architect|map)\w*\.md$', f)]
-    src = [f for f in repo.source_files() if not repo.is_test(f)]
-    if not src:
-        return res({}, na='žádný zdrojový kód')
-    text = '\n'.join(repo.text(d) for d in docs)
-    covered = 0
-    for f in src:
-        name = os.path.basename(f)
-        dirs = ['/'.join(repo.parts(f)[:i]) + '/' for i in range(1, len(repo.parts(f)))]
-        if name in text or f in text or any(d in text for d in dirs[1:]) or \
-                (len(dirs) == 1 and dirs[0] in text):
-            covered += 1
-    pct = round(100 * covered / len(src))
-    det = [f'mapa: {", ".join(docs) or "žádná"}', f'pokryto {covered}/{len(src)} souborů']
-    return res({'map_coverage': pct}, det)
-
-
-IMPORT_RE = re.compile(r'''(?:import|export)\s[^;'"]*?from\s*['"](\.{1,2}/[^'"]+)['"]|'''
-                       r'''import\s*\(\s*['"](\.{1,2}/[^'"]+)['"]|import\s*['"](\.{1,2}/[^'"]+)['"]''')
-
-
-def B4(repo, ctx):
-    files = set(repo.source_files(JS_EXT))
-    graph = {}
-    for f in files:
-        deps = []
-        for m in IMPORT_RE.finditer(repo.text(f)):
-            rel = next(g for g in m.groups() if g)
-            base = os.path.normpath(os.path.join(os.path.dirname(f), rel)).replace(os.sep, '/')
-            for cand in (base, base + '.js', base + '.mjs', base + '.ts', base + '/index.js'):
-                if cand in files:
-                    deps.append(cand); break
-        graph[f] = deps
-    if not graph:
-        return res({}, na='žádné moduly')
-    # Tarjan SCC (iterativně)
-    index, low, on, st, sccs, counter = {}, {}, set(), [], [], [0]
-    for v0 in graph:
-        if v0 in index:
-            continue
-        work = [(v0, 0)]
-        while work:
-            v, i = work.pop()
-            if i == 0:
-                index[v] = low[v] = counter[0]; counter[0] += 1; st.append(v); on.add(v)
-            recurse = False
-            for j in range(i, len(graph[v])):
-                w = graph[v][j]
-                if w not in index:
-                    work.append((v, j + 1)); work.append((w, 0)); recurse = True; break
-                if w in on:
-                    low[v] = min(low[v], index[w])
-            if recurse:
-                continue
-            if work:
-                low[work[-1][0]] = min(low[work[-1][0]], low[v])
-            if low[v] == index[v]:
-                comp = []
-                while True:
-                    w = st.pop(); on.discard(w); comp.append(w)
-                    if w == v:
-                        break
-                if len(comp) > 1:
-                    sccs.append(comp)
-    n = sum(len(c) for c in sccs)
-    return res({'cycle_modules': n}, ['cyklus: ' + ' ↔ '.join(sorted(c)[:4]) for c in sccs[:4]])
-
-
-CODEISH = re.compile(r'[;{}]\s*$|^\s*(const|let|var|if|for|while|return|function|import|export|'
-                     r'this\.|await)\b|^\s*[\w.$\[\]]+\s*[+\-*/]?=\s*[^=]|^\s*[\w.$]+\([^)]*\);?\s*$')
-
-
-def B5(repo, ctx):
-    blocks, where = 0, []
-    for f in repo.source_files(JS_EXT):
-        run = code = 0
-        lines = repo.text(f).split('\n') + ['']
-        for i, line in enumerate(lines):
-            s = line.strip()
-            if s.startswith('//'):
-                run += 1
-                code += 1 if CODEISH.search(s[2:]) else 0
-                continue
-            first = i - run + 1
-            block = '\n'.join(lines[i - run:i])
-            prose = any(len(x.strip('/ ').split()) >= 4 and not CODEISH.search(x.strip('/ ')) for x in lines[i - run:i])
-            header = re.search(r'(?i)example|usage|použití|např\.|ukázka|e\.g\.', block) or (first <= 5 and prose)
-            if run >= 6 and code >= 0.6 * run and not header:   # hlavička s ukázkou použití je dokumentace
-                blocks += 1
-                where.append(f'{f}:{first} ({run} ř.)')
-            run = code = 0
-    unused = None
-    es = ctx.get('eslint')
-    if es and es['ok']:
-        unused = __import__('eslint_bridge').summary(es, set(repo.source_files(JS_EXT)))['unused']
-        where.append(f'ESLint: nepoužitých proměnných a importů {unused}')
-    return res({'commented_blocks': blocks, 'unused_symbols': unused}, where[:6])
-
-
 # ---------------------------------------------------------------- C: konfigurace
 STORAGE_RE = r'\b(localStorage|sessionStorage)\b'
 
@@ -321,7 +172,8 @@ NUM_RE = re.compile(r'(?<![\w.$])(\d+\.\d+|\d+)(?![\w.])')
 COMMON = {128, 256, 512, 768, 1000, 1024, 1080, 1920, 2048, 4096, 8192, 65535, 65536, 0.001, 0.125, 0.375, 0.625, 0.875, 255, 360, 180, 120,
           100, 1e-3, 0.016, 16.67, 33.33, 1440, 3600, 86400, 60000}
 PI_RE = re.compile(r'(?<![\w.])(3\.14\d*|6\.28\d*|1\.570\d*|0\.0174\d*|57\.29\d*)(?![\d])')
-CONST_DEF = re.compile(r'^\s*(export\s+)?(const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*-?[\d.]+\s*[;,]?\s*$')
+CONST_DEF = re.compile(r'^\s*(export\s+)?(const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*-?[\d.]+\s*[;,]?\s*$|'
+                       r'^[A-Z_][A-Z0-9_]*\s*=\s*-?[\d.]+\s*$|\bconst\s+\w+\s+\w+\s*=\s*-?[\d.]+[fdm]?\s*;')
 
 
 def _sig(x):
@@ -336,8 +188,8 @@ def C2(repo, ctx):
     """Opakované „význačné“ konstanty (3+ platné číslice) ve 2+ souborech = stejná fyzikální či herní konstanta."""
     where = collections.defaultdict(set)
     pi = []
-    for f in repo.runtime_js():
-        if repo.ext(f) not in JS_EXT:
+    for f in runtime(repo):
+        if repo.ext(f) not in JS_EXT | PY_EXT | CS_EXT:
             continue
         for ln, line in enumerate(stripped(repo, f).split('\n'), 1):
             if PI_RE.search(line):
@@ -389,6 +241,9 @@ def C4(repo, ctx):
         for m in GLOBAL_RE.finditer(stripped(repo, f)):
             if m.group(1) not in GLOBAL_OK and not m.group(1).startswith('on'):
                 names[m.group(1)] += 1
+    for f in runtime(repo):
+        if f.endswith('.py'):                                     # global x = stav modulu přepisovaný z funkcí
+            names.update(f'{os.path.basename(f)[:-3]}.{x}' for g in pylang.nodes(repo, f, ast.Global) for x in g.names)
     return res({'globals': len(names)}, [', '.join(n for n, _ in names.most_common(10))] if names else [])
 
 
@@ -498,4 +353,4 @@ def D5(repo, ctx):
     return res({'loop_hygiene_missing': miss}, det)
 
 
-CHECKS = {k: v for k, v in globals().items() if re.fullmatch(r'[A-D]\d', k)}
+CHECKS = {k: v for k, v in globals().items() if re.fullmatch(r'[ACD]\d', k)}

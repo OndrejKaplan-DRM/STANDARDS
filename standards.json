@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
-  "updated": "2026-12-05",
-  "about": "Jediný zdroj pravdy pro 50 standardů. Úroveň 'tier' má 4 znaky pro etapy S0 S1 S2 S3: '-' vypnuto, 'i' jen informace, 'w' počítá se do křivky, 'G' brána (nesmí překročit tvrdou mez). Každá metrika má měkkou mez (cíl, plné splnění) a tvrdou mez (nepřijatelné); mezi nimi plnění klesá lineárně. Je-li soft > hard, platí 'víc je lépe'. Typ projektu (project.json → std.type: app | library | tool) vypíná standardy, které se ho netýkají (seznam 'types').",
+  "version": "1.4.0",
+  "updated": "2026-12-25",
+  "about": "Jediný zdroj pravdy pro všechny standardy. Úroveň 'tier' má 4 znaky pro etapy S0 S1 S2 S3: '-' vypnuto, 'i' jen informace, 'w' počítá se do křivky, 'G' brána (nesmí překročit tvrdou mez). Každá metrika má měkkou mez (cíl, plné splnění) a tvrdou mez (nepřijatelné); mezi nimi plnění klesá lineárně. Je-li soft > hard, platí 'víc je lépe'. Typ projektu (project.json → std.type: app | library | tool | desktop) vypíná standardy, které se ho netýkají (seznam 'types'). Pole 'changed' = verze, od které se standard měří jinak; ráčna ho se starší základnou nesrovnává.",
   "stages": {
     "S0": {
       "name": "Skica",
@@ -55,7 +55,8 @@
     "G": "Testy a ověřování",
     "H": "Identita, verze, původ",
     "I": "Licence a bezpečnost",
-    "J": "Deník a řízení výjimek"
+    "J": "Deník a řízení výjimek",
+    "K": "Pravdivost kódu"
   },
   "standards": [
     {
@@ -80,7 +81,8 @@
           "hard": 1
         }
       ],
-      "fix": "dist/ do .gitignore a nasazovat přes release nebo větev Pages; když výstup verzovaný být musí, uveď to v project.json std.dist_committed i s důvodem."
+      "fix": "dist/ do .gitignore a nasazovat přes release nebo větev Pages; když výstup verzovaný být musí, uveď to v project.json std.dist_committed i s důvodem.",
+      "changed": "1.4.0"
     },
     {
       "id": "A2",
@@ -183,7 +185,8 @@
           "unit": "souborů"
         }
       ],
-      "fix": "Kód: 2–3 úrovně pod src/; generovaná data: souřadnice do jména (0-0-3.webp místo 0/0/3.webp); zprávy z kořene do docs/; jména jen A–Z a–z 0–9 . _ - (bez mezer a diakritiky)."
+      "fix": "Kód: 2–3 úrovně pod src/; generovaná data: souřadnice do jména (0-0-3.webp místo 0/0/3.webp); zprávy z kořene do docs/; jména jen A–Z a–z 0–9 . _ - (bez mezer a diakritiky).",
+      "changed": "1.4.0"
     },
     {
       "id": "A5",
@@ -231,9 +234,17 @@
           "soft": 0,
           "hard": 8,
           "unit": "souborů"
+        },
+        {
+          "k": "long_lines_pct",
+          "label": "řádků nad 160 znaků",
+          "soft": 1,
+          "hard": 10,
+          "unit": "%"
         }
       ],
-      "fix": "Rozdělit podle odpovědnosti (data, logika, vykreslení, UI); nejdřív vytáhnout čistá data a tabulky, pak samostatné subsystémy."
+      "fix": "Rozdělit podle odpovědnosti (data, logika, vykreslení, UI); nejdřív vytáhnout čistá data a tabulky, pak samostatné subsystémy.",
+      "changed": "1.4.0"
     },
     {
       "id": "B2",
@@ -265,7 +276,8 @@
           "unit": "na 1 000 ř."
         }
       ],
-      "fix": "Vytáhnout pojmenované kroky; konfigurační objekty a tabulky mimo tělo funkce."
+      "fix": "Vytáhnout pojmenované kroky; konfigurační objekty a tabulky mimo tělo funkce.",
+      "changed": "1.4.0"
     },
     {
       "id": "B3",
@@ -301,7 +313,8 @@
           "unit": "modulů"
         }
       ],
-      "fix": "Společnou část vytáhnout do třetího modulu, nebo jeden směr nahradit událostí či registrací."
+      "fix": "Společnou část vytáhnout do třetího modulu, nebo jeden směr nahradit událostí či registrací.",
+      "changed": "1.4.0"
     },
     {
       "id": "B5",
@@ -326,7 +339,8 @@
           "unit": "symbolů"
         }
       ],
-      "fix": "Smazat; pokud jde o pokus, zapsat do deníku s odkazem na commit."
+      "fix": "Smazat; pokud jde o pokus, zapsat do deníku s odkazem na commit.",
+      "changed": "1.4.0"
     },
     {
       "id": "C1",
@@ -350,7 +364,8 @@
           "hard": 1
         }
       ],
-      "fix": "Jeden modul settings se schématem (šablona std-core.js createSettings); ostatní čtou přes něj."
+      "fix": "Jeden modul settings se schématem (šablona std-core.js createSettings); ostatní čtou přes něj.",
+      "changed": "1.4.0"
     },
     {
       "id": "C2",
@@ -375,7 +390,8 @@
           "unit": "výskytů"
         }
       ],
-      "fix": "Pojmenovaná konstanta v nejužším modulu, který pokrývá všechna použití; uživatelské hodnoty do schématu; Math.PI a THREE.MathUtils."
+      "fix": "Pojmenovaná konstanta v nejužším modulu, který pokrývá všechna použití; uživatelské hodnoty do schématu; Math.PI a THREE.MathUtils.",
+      "changed": "1.4.0"
     },
     {
       "id": "C3",
@@ -393,7 +409,8 @@
           "unit": "míst"
         }
       ],
-      "fix": "Přístup jen přes settings modul s try/catch, verzí schématu, migrací a ořezem neplatných hodnot."
+      "fix": "Přístup jen přes settings modul s try/catch, verzí schématu, migrací a ořezem neplatných hodnot.",
+      "changed": "1.4.0"
     },
     {
       "id": "C4",
@@ -411,7 +428,8 @@
           "unit": "jmen"
         }
       ],
-      "fix": "Vše pro testy a konzoli pod jeden objekt, např. window.__app."
+      "fix": "Vše pro testy a konzoli pod jeden objekt, např. window.__app.",
+      "changed": "1.4.0"
     },
     {
       "id": "C5",
@@ -447,7 +465,8 @@
           "unit": "druhů"
         }
       ],
-      "fix": "Disposer (std-core createDisposer): vše vlastní přes own()/on()/interval(), konec volá disposeAll()."
+      "fix": "Disposer (std-core createDisposer): vše vlastní přes own()/on()/interval(), konec volá disposeAll().",
+      "changed": "1.4.0"
     },
     {
       "id": "D2",
@@ -482,7 +501,8 @@
           "hard": 0
         }
       ],
-      "fix": "Tlačítko Konec v panelu volá stop(), disposeAll(), renderer.dispose() a ukáže obrazovku Spustit znovu."
+      "fix": "Tlačítko Konec v panelu volá stop(), disposeAll(), renderer.dispose() a ukáže obrazovku Spustit znovu.",
+      "changed": "1.4.0"
     },
     {
       "id": "D4",
@@ -520,6 +540,24 @@
       "fix": "Ořez dt = min(dt, 0,1 s) nebo strop kroků; při zvuku posluchač visibilitychange → ctx.suspend(). Šablona: std-core makeLoop."
     },
     {
+      "id": "D6",
+      "name": "Práce uživatele se neztratí",
+      "why": "Program nesmí nic omylem přepsat ani smazat (Ondřej 2026-12-24). Revize řady Boy našla ve dvou programech ze čtyř tutéž chybu: vícestránkový soubor přepsaný jedinou stranou. Osm scénářů, každý má mít zkoušku.",
+      "check": "auto",
+      "tier": "-iwG",
+      "effort": 3,
+      "metrics": [
+        {
+          "k": "data_safety_pct",
+          "label": "scénářů ztráty dat se zkouškou nebo zapsaným důvodem",
+          "soft": 100,
+          "hard": 40,
+          "unit": "%"
+        }
+      ],
+      "fix": "Projít osm scénářů v references/bezpeci-dat.md, ke každému zkoušku a do project.json std.data_safety zapsat „soubor::jméno zkoušky“ nebo „netýká se: důvod“."
+    },
+    {
       "id": "E1",
       "name": "Standardní ovládací panel",
       "why": "Každá aplikace má stejné základní ovládání: nastavení, zvuk (hudba a efekty zvlášť), o aplikaci, celá obrazovka, konec. Uživatel ho nehledá.",
@@ -535,7 +573,8 @@
           "unit": "z 5"
         }
       ],
-      "fix": "Šablona std-shell.js (mountShell) nebo vlastní ekvivalent se stejnými pěti prvky."
+      "fix": "Šablona std-shell.js (mountShell) nebo vlastní ekvivalent se stejnými pěti prvky.",
+      "changed": "1.4.0"
     },
     {
       "id": "E2",
@@ -560,7 +599,8 @@
           "unit": "míst"
         }
       ],
-      "fix": "std-core createKeymap: jedna tabulka akce → klávesy, kontrola kolizí při startu, ztráta zámku myši = otevřít pauzu."
+      "fix": "std-core createKeymap: jedna tabulka akce → klávesy, kontrola kolizí při startu, ztráta zámku myši = otevřít pauzu.",
+      "changed": "1.4.0"
     },
     {
       "id": "E3",
@@ -577,7 +617,8 @@
           "hard": 0
         }
       ],
-      "fix": "mountShell zapíná dev režim přes ?dev=1, #dev nebo __std.dev(true); žádná hesla v klientu."
+      "fix": "mountShell zapíná dev režim přes ?dev=1, #dev nebo __std.dev(true); žádná hesla v klientu.",
+      "changed": "1.4.0"
     },
     {
       "id": "E4",
@@ -595,7 +636,8 @@
           "unit": "z 2"
         }
       ],
-      "fix": "createSettings ukládá automaticky; panel má Obnovit výchozí."
+      "fix": "createSettings ukládá automaticky; panel má Obnovit výchozí.",
+      "changed": "1.4.0"
     },
     {
       "id": "E5",
@@ -674,7 +716,8 @@
           "unit": "tisíc"
         }
       ],
-      "fix": "Rozpočty do project.json budgets; měřit renderer.info.render v testu; instancing, LOD, slučování."
+      "fix": "Rozpočty do project.json budgets; měřit renderer.info.render v testu; instancing, LOD, slučování.",
+      "changed": "1.4.0"
     },
     {
       "id": "F4",
@@ -706,7 +749,8 @@
           "unit": "souborů"
         }
       ],
-      "fix": "Komprese (WebP/KTX2, meshopt, Opus), líné načítání, atlasy místo tisíců malých souborů."
+      "fix": "Komprese (WebP/KTX2, meshopt, Opus), líné načítání, atlasy místo tisíců malých souborů.",
+      "changed": "1.4.0"
     },
     {
       "id": "F5",
@@ -726,6 +770,24 @@
       "fix": "Měřit klouzavý průměr snímku; nad rozpočtem snížit pixelRatio po krocích, pod rozpočtem zvýšit."
     },
     {
+      "id": "F6",
+      "name": "Start do rozpočtu",
+      "why": "Okenní program má naběhnout do 1 s (Ondřej 2026-12-24). Měří se hotové exe ve Windows, ne spuštění ze zdrojáků v sandboxu.",
+      "check": "semi",
+      "tier": "-iwG",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "start_ms",
+          "label": "start do použitelného okna (z atestace)",
+          "soft": 1000,
+          "hard": 2500,
+          "unit": "ms"
+        }
+      ],
+      "fix": "Měřit v CI hotové exe od spuštění po první vykreslené okno, výsledek zapsat std attest F6 440 --key start_ms; těžké knihovny načítat až při použití."
+    },
+    {
       "id": "G1",
       "name": "Dýmový test jedním příkazem",
       "why": "Jeden příkaz ověří, že aplikace naběhne, vykreslí snímek a konzole je bez chyb. Bez toho je každá změna sázka.",
@@ -740,7 +802,8 @@
           "hard": 0
         }
       ],
-      "fix": "npm test → Playwright: otevřít, počkat na první snímek, 0 chyb v konzoli (viz skill headless-webgl-testing)."
+      "fix": "npm test → Playwright: otevřít, počkat na první snímek, 0 chyb v konzoli (viz skill headless-webgl-testing).",
+      "changed": "1.4.0"
     },
     {
       "id": "G2",
@@ -758,7 +821,8 @@
           "unit": "z 2"
         }
       ],
-      "fix": "npm run build (esbuild) a řádek v README; build bez ručních kroků."
+      "fix": "npm run build (esbuild) a řádek v README; build bez ručních kroků.",
+      "changed": "1.4.0"
     },
     {
       "id": "G3",
@@ -793,7 +857,8 @@
           "hard": 0
         }
       ],
-      "fix": "Před vytvořením rendereru test WebGL2; chyba → čitelná hláška místo černé obrazovky."
+      "fix": "Před vytvořením rendereru test WebGL2; chyba → čitelná hláška místo černé obrazovky.",
+      "changed": "1.4.0"
     },
     {
       "id": "G5",
@@ -811,7 +876,8 @@
           "unit": "volání"
         }
       ],
-      "fix": "Jeden logger s úrovní; ladicí výpisy jen v dev režimu."
+      "fix": "Jeden logger s úrovní; ladicí výpisy jen v dev režimu.",
+      "changed": "1.4.0"
     },
     {
       "id": "H1",
@@ -846,7 +912,8 @@
           "hard": 0
         }
       ],
-      "fix": "esbuild define: __BUILD__ z std stats --json; panel O aplikaci je čte."
+      "fix": "esbuild define: __BUILD__ z std stats --json; panel O aplikaci je čte.",
+      "changed": "1.4.0"
     },
     {
       "id": "H3",
@@ -935,7 +1002,8 @@
           "unit": "problémů"
         }
       ],
-      "fix": "Nahradit NC/ND asset nebo zúžit šíření; CC BY autory ukázat v O aplikaci; projekt má LICENSE."
+      "fix": "Nahradit NC/ND asset nebo zúžit šíření; CC BY autory ukázat v O aplikaci; projekt má LICENSE.",
+      "changed": "1.4.0"
     },
     {
       "id": "I3",
@@ -971,7 +1039,8 @@
           "unit": "bodů"
         }
       ],
-      "fix": "textContent, createElement, JSON.parse; postMessage vždy s kontrolou origin."
+      "fix": "textContent, createElement, JSON.parse; postMessage vždy s kontrolou origin.",
+      "changed": "1.4.0"
     },
     {
       "id": "I5",
@@ -988,7 +1057,8 @@
           "hard": 0
         }
       ],
-      "fix": "std stats --release zapíše dist/BUILD.json se SHA-256; v O aplikaci oficiální URL."
+      "fix": "std stats --release zapíše dist/BUILD.json se SHA-256; v O aplikaci oficiální URL.",
+      "changed": "1.4.0"
     },
     {
       "id": "J1",
@@ -1079,12 +1149,112 @@
         }
       ],
       "fix": "std waive <ID> --reason '...' --until 2027-03-01."
+    },
+    {
+      "id": "K1",
+      "name": "Závislosti a jména existují",
+      "why": "Jazykový model si občas vymyslí knihovnu, soubor nebo funkci. Studie (Spracklen a kol., USENIX 2025) našla mezi doporučenými balíčky 5 až 22 % neexistujících; takové jméno si může zaregistrovat útočník.",
+      "check": "auto",
+      "tier": "-GGG",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "unresolved_imports",
+          "label": "importů, které v repu ani v závislostech nejsou",
+          "soft": 0,
+          "hard": 1,
+          "unit": "míst"
+        },
+        {
+          "k": "unknown_api",
+          "label": "jmen, která modul nemá",
+          "soft": 0,
+          "hard": 3,
+          "unit": "míst"
+        }
+      ],
+      "fix": "Import opravit nebo přidat do package.json či requirements; jméno ověřit v dokumentaci knihovny, ne dopsat atrapu."
+    },
+    {
+      "id": "K2",
+      "name": "Žádné opsané bloky",
+      "why": "Kód od AI se snáz zkopíruje než použije znovu; oprava pak chybí v jedné z kopií.",
+      "check": "auto",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "dup_blocks_per_kloc",
+          "label": "stejných bloků na 1000 řádků",
+          "soft": 1,
+          "hard": 5,
+          "unit": "bloků"
+        }
+      ],
+      "fix": "Společnou funkci vytáhnout do nejužšího modulu, který kopie pokrývá; rozdíly předat parametrem."
+    },
+    {
+      "id": "K3",
+      "name": "Chyba se nespolkne potichu",
+      "why": "Prázdný catch nebo nezkontrolovaný výsledek zápisu znamená, že program hlásí hotovo, a soubor přitom není. Našlo se to ve všech čtyřech programech řady Boy.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "swallowed_per_kloc",
+          "label": "spolknutých chyb na 1000 řádků",
+          "soft": 0.2,
+          "hard": 3,
+          "unit": "míst"
+        }
+      ],
+      "fix": "Chybu ohlásit uživateli nebo do deníku; když je opravdu lhostejná, napsat do bloku proč."
+    },
+    {
+      "id": "K6",
+      "name": "Simulace je opakovatelná",
+      "why": "Náhoda a hodiny uvnitř výpočtu znamenají, že chybu nejde zopakovat a zkouška projde jen někdy.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 2,
+      "metrics": [
+        {
+          "k": "nondeterminism_in_sim",
+          "label": "náhoda nebo hodiny v deklarovaných složkách simulace (std.sim_dirs)",
+          "soft": 0,
+          "hard": 3,
+          "unit": "míst"
+        }
+      ],
+      "fix": "Semínko a čas předávat zvenku; v project.json uvést std.sim_dirs."
+    },
+    {
+      "id": "K7",
+      "name": "Žádné atrapy a nedodělky",
+      "why": "Zástupný text, prázdná funkce nebo TODO v hotové věci vypadá jako splněná práce.",
+      "check": "heur",
+      "tier": "-iww",
+      "effort": 1,
+      "metrics": [
+        {
+          "k": "placeholders",
+          "label": "nedodělků v běhovém kódu",
+          "soft": 3,
+          "hard": 15,
+          "unit": "míst"
+        }
+      ],
+      "fix": "Dodělat, nebo přesunout do TODO.md a z programu odstranit."
     }
   ],
   "types": {
     "app": {
       "name": "aplikace nebo hra (výchozí)",
-      "na": []
+      "na": [
+        "D6",
+        "F6"
+      ]
     },
     "library": {
       "name": "knihovna vkládaná do cizích aplikací",
@@ -1095,12 +1265,14 @@
         "F2",
         "F3",
         "F5",
-        "H2"
+        "H2",
+        "D6",
+        "F6"
       ],
       "note": "demo/, examples/ se nepočítají do běhového kódu (podnět Screenshoter 2026-12-05)"
     },
     "tool": {
-      "name": "nástroj bez vlastního UI (příkazová řádka, skripty, skill)",
+      "name": "nástroj bez vlastního okna (příkazová řádka, skripty, skill)",
       "na": [
         "D3",
         "D4",
@@ -1116,8 +1288,24 @@
         "F4",
         "F5",
         "G4",
-        "H2"
+        "H2",
+        "D6",
+        "F6"
       ]
+    },
+    "desktop": {
+      "name": "okenní aplikace (Python + Qt, C# WinForms/WPF)",
+      "na": [
+        "D4",
+        "D5",
+        "E5",
+        "F1",
+        "F2",
+        "F3",
+        "F5",
+        "G4"
+      ],
+      "note": "C1, C3, D1, D3, E1–E4 mají vlastní kontroly v scripts/chk_desktop.py (řada Boy, 2026-12-24)"
     }
   }
 }
