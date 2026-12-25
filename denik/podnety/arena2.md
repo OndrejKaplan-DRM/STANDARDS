@@ -9,3 +9,4 @@
 - 2026-12-25 E1 „hudba a efekty zvlášť“: nastavení má klíče `volume` (zvuky) a `music` (hudba), vzor hledá `musicVolume`/`sfxVolume`. Návrh: brát i dva různé klíče ve schématu nastavení (`settings_schema`).
 - 2026-12-25 E2 rezervované klávesy: `e.code !== 'F11'` (hra klávesu nechává prohlížeči) se počítá jako její zabrání. Obejito zápisem `/^F1[12]$/`. Návrh: nepočítat porovnání `!==`.
 - 2026-12-25 nápad na standard: „start s každou uloženou hodnotou nastavení“. Hra s vypnutými stíny uloženými v nastavení startovala černá; přepínání za běhu bylo v pořádku, takže to běžný test nastavení nenašel.
+- 2026-12-25 I1: v projektu ve složce repa (`arena2/`) se do assetů počítají i soubory, které `.gitignore` vylučuje (`test/shots/*.png`, 134 ks). Zatím zapsány v credits.json. Návrh: `git ls-files` bez `-o`, nebo respektovat ignorované.
