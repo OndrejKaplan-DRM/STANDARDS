@@ -56,3 +56,6 @@
 - Stav: otevřený
 - 2026-12-25 K1: balíček `praat-parselmouth` se importuje jako `parselmouth`, kontrola ho i s requirements.txt hlásila jako chybějící. Přidat k aliasům (cv2, PIL, skimage…).
 - 2026-12-25 K1 dobře našla 125 pevných cest do /home/claude v měřicích skriptech; na jiném stroji by žádný neběžel.
+
+- **2026-12-26, `session end` hlásí „deník mlčel 927 min od 13:48“, i když od té doby přibylo 20 záznamů.** Sešna měla přestávku kvůli limitu (15:02 až 4:14)
+  a deník slitý ze dvou větví nemá záznamy seřazené podle času. Mezera by se měla počítat ze seřazených časů a zápis `session start` by měl měření začít znovu.
