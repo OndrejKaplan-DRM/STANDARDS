@@ -29,3 +29,22 @@
 - Co se stalo: `t10_vykon` měří p99 času procesoru proti pevné mezi 8 ms; ve stejném kontejneru vyšlo 10 / 7 / 8 / 8,2 ms, tedy 2 ze 4 běhů padly.
 - Návrh: do `references/skalovani.md` doporučit u časových testů opakování (nejlepší ze 3) nebo poměr ke kalibrační smyčce stroje; tvrdou mez nechat na počty.
 - Stav: otevřený
+
+## 2026-12-26: zamyšlení nad deníky řady Boy (PicsViewer, PDF-boy, OCR-boy, Paint-Boy)
+
+Podklad: 146 chyb zapsaných od 24. 12. (PDF-boy 74, OCR-boy 31, PicsViewer 26, Paint-Boy 14, pakl 1). Příčiny jsem třídila čtením, ne měřením.
+
+Co se opakuje napříč programy:
+
+1. **Knihovna nebo Windows tiše udělá něco jiného, než slibuje** (PyMuPDF, Qt, Pillow, Koš, Tesseract). Zkouška musí číst výsledek jiným nástrojem.
+2. **Program hlásí hotovo, i když se to nepovedlo celé.** Patří sem i CI, která skončí zeleně se spadlými zkouškami.
+3. **Tentýž stav na dvou místech** (počítadlo vedle dat, historie ve dvou oknech, zástupce souseda místo souseda).
+4. **Zkouška ověří, že věc existuje, ne že je vidět a správně.** Proto chyby nacházely snímky oken, náhodná práce, celé úkoly a nezávislá sešna.
+
+Návrhy na 1.5:
+
+- **Brána lidské zkoušky.** Od 24. 12. vyšlo 53 verzí (PDF-boy 27, PicsViewer 11, OCR-boy 9, Paint-Boy 6) a žádnou nezkusil člověk na cílovém
+  počítači. Návrh: `project.json` drží poslední verzi, kterou člověk zkusil; po N dalších vydáních kontrola povolí už jen opravy.
+- **Zkouška v cestě s češtinou** pro typ `desktop`: hotový program ve složce s háčky udělá hlavní práci.
+- **Zmrazená sada k předání**: `std` umí zapsat verze, otisky a kroky pro člověka.
+- `denik/lessons.md` má už přes 180 řádků, podnět z 24. 12. o rozdělení podle rozsahu proto zvyšuji na vysokou prioritu.
