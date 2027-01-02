@@ -59,3 +59,7 @@
 
 - **2026-12-26, `session end` hlásí „deník mlčel 927 min od 13:48“, i když od té doby přibylo 20 záznamů.** Sešna měla přestávku kvůli limitu (15:02 až 4:14)
   a deník slitý ze dvou větví nemá záznamy seřazené podle času. Mezera by se měla počítat ze seřazených časů a zápis `session start` by měl měření začít znovu.
+
+- **2027-01-02, spojení větví zdvojí řádky deníku.** `merge=union` nechá obě strany, takže po `git merge` byly v `.std/journal.jsonl` 4 řádky dvakrát (274 → 270) a výtah
+  počítal víc záznamů a minut, než jich je. `.std/digest.*` a `docs/MAP.md` se při každém spojení hádají, přestože jsou generované. Návrh: `std digest` by měl shodné řádky
+  přeskočit a skill v §8 říct postup po spojení: deník pročistit, `std digest .`, `std map .`, lekce srovnat ručně na 40 řádků.
