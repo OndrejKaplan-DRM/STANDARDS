@@ -72,3 +72,17 @@ První proutek 2026-12-22 (sw-standardy 1.3.0, etapa S2). Repo: simulace sídli�
 - Návrh: `std analyze [repo]` → podíl dávek po dnech, rodiny příčin podle klíčových slov v poli `why` (podklad, snímek, vrstvy, pořadí kroků, číslo od oka, přesnost čísel, sdílený přepínač), zralé návraty a seznam `ref`, které neexistují.
 - Doklad: Barrandov 25. 12. 2026: dávky 160 z 372, jeden zapomenutý návrat (636, −195), sedm odkazů `ref` vede na větu místo na soubor.
 - Stav: otevřený
+
+## 2027-01-02 · barrandov · K1 · falešný poplach trvá, obejitý výjimkou
+- Co audit řekl: `src/traffic.js:70 A.b neexistuje`, brána S2 jen částečně. Je to totéž zastínění jako 2026-12-25; v projektu výjimka do 2027-06-30.
+- Návrh: po opravě kontroly výjimku v Barrandovu zrušit.
+- Stav: otevřený
+
+## 2027-01-02 · barrandov · G · chybějící kontrola: zkouška, která vypíše chybu a skončí nulou
+- Co se stalo: `test/hra.mjs` psal `✗`, ale chyběl `process.exit`; výpis vydání vypadal v pořádku.
+- Návrh: u souborů ve složce zkoušek hledat výpis neúspěchu (`✗`, `FAIL`, `CHYBA`) bez nenulového návratového kódu.
+- Stav: otevřený
+
+## 2027-01-02 · barrandov · skill · uložený sw-standardy je 1.3, repo 1.4.0
+- Návrh: hlavní sešna STANDARDS navrhne Ondřejovi aktualizaci skillu, ať obě verze souhlasí.
+- Stav: otevřený
